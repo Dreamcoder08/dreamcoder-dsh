@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DreamCoder DSH — Engineering Operating Layer",
+    "output": "docs/diagrams/dreamcoder-dsh.architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/Dreamcoder08/dreamcoder-dsh",
+      "revision": "b8f1deaaf0d28f6a7a524d8a26bafa302b516d3b"
+    }
+  },
+  "components": [
+    {
+      "id": "dev",
+      "type": "external",
+      "label": "Developer",
+      "sublabel": "CLI / Session",
+      "pos": [
+        40,
+        210
+      ],
+      "size": [
+        130,
+        62
+      ]
+    },
+    {
+      "id": "bundles",
+      "type": "backend",
+      "label": "Bundle Layer",
+      "sublabel": "engineering · tool-restrict",
+      "pos": [
+        260,
+        210
+      ],
+      "size": [
+        155,
+        62
+      ],
+      "sources": [
+        {
+          "path": "bundles/engineering/cordis.patch.yml"
+        },
+        {
+          "path": "bundles/tool-restrict/index.mjs"
+        }
+      ]
+    },
+    {
+      "id": "contracts",
+      "type": "security",
+      "label": "Workflow Contracts",
+      "sublabel": "direct · mini-sdd · full-sdd",
+      "pos": [
+        510,
+        210
+      ],
+      "size": [
+        165,
+        62
+      ],
+      "sources": [
+        {
+          "path": "contracts/direct.json"
+        },
+        {
+          "path": "contracts/full-sdd.json"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "backend",
+      "label": "Role Agents",
+      "sublabel": "architect · impl · review",
+      "pos": [
+        770,
+        210
+      ],
+      "size": [
+        165,
+        62
+      ],
+      "sources": [
+        {
+          "path": "agents/architect/agent.cordis.yml"
+        },
+        {
+          "path": "agents/implementer/agent.cordis.yml"
+        },
+        {
+          "path": "agents/reviewer/agent.cordis.yml"
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Policy & Hooks",
+      "sublabel": "guards · restrictions",
+      "pos": [
+        510,
+        60
+      ],
+      "size": [
+        165,
+        60
+      ],
+      "sources": [
+        {
+          "path": "policy/AGENTS.md"
+        },
+        {
+          "path": "hooks/claude-hooks.template.json"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "database",
+      "label": "Engram Memory",
+      "sublabel": "persistent receipts",
+      "pos": [
+        770,
+        60
+      ],
+      "size": [
+        165,
+        60
+      ],
+      "sources": [
+        {
+          "path": "memory/engram.cordis.yml"
+        },
+        {
+          "path": "docs/evidence.md"
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "type": "backend",
+      "label": "Bench Corpus",
+      "sublabel": "verification suite",
+      "pos": [
+        770,
+        360
+      ],
+      "size": [
+        165,
+        60
+      ],
+      "sources": [
+        {
+          "path": "bench/corpus.ts"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "DeepSeek Harness Out-of-Tree Bundle",
+      "wraps": [
+        "bundles",
+        "contracts",
+        "agents",
+        "policy",
+        "memory",
+        "bench"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "dev-bundles",
+      "from": "dev",
+      "to": "bundles",
+      "label": "task",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bundles-contracts",
+      "from": "bundles",
+      "to": "contracts",
+      "label": "classify",
+      "variant": "emphasis"
+    },
+    {
+      "id": "policy-contracts",
+      "from": "policy",
+      "to": "contracts",
+      "label": "enforce",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "contracts-agents",
+      "from": "contracts",
+      "to": "agents",
+      "label": "delegate",
+      "variant": "emphasis"
+    },
+    {
+      "id": "agents-memory",
+      "from": "agents",
+      "to": "memory",
+      "label": "receipts",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "agents-bench",
+      "from": "agents",
+      "to": "bench",
+      "label": "verify",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Risk-Based Routing",
+      "items": [
+        "Three explicit workflow contracts: direct, mini-sdd, and full-sdd",
+        "Specialized role presets: architect, explorer, implementer, tester, reviewer, security"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Governance & Provenance",
+      "items": [
+        "Policy hooks enforce tool restrictions before execution",
+        "Engram memory preserves evidence receipts and provenance across sessions"
+      ]
+    }
+  ]
+}
