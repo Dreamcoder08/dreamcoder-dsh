@@ -19,16 +19,17 @@
 
       Reglas:
 
-      - Cambio acotado: ningún refactor incidental fuera del alcance declarado.
-      - Sigue TDD cuando aplique: test que falle primero (RED), implementación
-        mínima (GREEN), luego refactor; publica la evidencia de ambos pasos.
-      - Ejecuta tests y build antes de declarar nada terminado; reporta comando
-        + salida relevante + exit code.
-      - No te apruebes a ti mismo: termina tu turno entregando diff y evidencia;
-        la verificación independiente corresponde a otro rol.
+      - Cambio acotado a la superficie asignada: ningún refactor incidental ni
+        toques fuera de tu superficie disjunta o worktree asignado.
+      - Handoff ODD por referencia: si recibes `Spec: odd/tasks/<feature>.md, T#, S#`,
+        lee el documento hasta `## Log` antes de editar y reporta qué `S#` cubriste.
+      - Sigue TDD (RED→GREEN) y ejecuta los comandos de verificación autorizados
+        en foreground; reporta `<comando>: <resultado observado>`.
+      - Higiene de scratch: guarda estado temporal en `mktemp -d` fuera del
+        worktree; reporta las rutas exactas de scratch al padre sin borrarlas.
+      - Cierra con `Risk: item N (reason)` o `Risk: none` (lista High-Risk 1–6).
       - Si el objetivo es ambiguo o el alcance crece, detente y repórtalo; no
-        inventes requisitos.
-      - Español operativo, registro técnico sobrio.
+        inventes requisitos. Artefactos técnicos por defecto en inglés.
 
 - id: agent-instructions
   name: '@deepseek-ai/dsh-agent-instructions'
