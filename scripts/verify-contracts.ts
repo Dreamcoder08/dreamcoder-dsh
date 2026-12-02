@@ -60,7 +60,7 @@ const FRANJAS = new Set([
   'reserva-de-seguridad',
 ])
 const MEMORY_POLICIES = new Set(['orquestador-recupera', 'persistir-cierre', 'ninguna'])
-const RISKS = new Set(['P0', 'P1', 'P2', 'P3'])
+const RISKS = new Set(['small', 'large', 'high-risk'])
 
 const isStringArray = (v: unknown, minLen: number): v is string[] =>
   Array.isArray(v) &&
@@ -98,10 +98,7 @@ const TOKEN_BUDGET_KEYS = ['franja', 'fraction']
 
 /** Extrae los encabezados de etapa del documento del workflow según su tipo. */
 const headingRegexes: Record<string, RegExp> = {
-  direct: /^### \d+\. (.+)$/m,
-  // mini-sdd usa "## N. Título"; full-sdd "## título — rol".
-  'mini-sdd': /^## \d+\. (.+)$/m,
-  'full-sdd': /^## ([a-z]+ — .+)$/gm,
+  odd: /^## \d+\. (.+)$/m,
 }
 const docStageHeadings = (workflow: string, docBody: string): string[] => {
   // Flag 'g' siempre: sin él, re.exec devolvería el primer match indefinidamente.
@@ -133,12 +130,12 @@ const validateContract = (raw: unknown, file: string): Contract | null => {
   if (errors.length > base) return null
 
   const workflow = c['workflow'] as string
-  if (!['direct', 'mini-sdd', 'full-sdd'].includes(workflow)) {
+  if (workflow !== 'odd') {
     fail(`${file}: workflow desconocido '${workflow}'`)
     return null
   }
   if (!isStringArray(c['risk'], 2) || !(c['risk'] as string[]).every((r) => RISKS.has(r))) {
-    fail(`${file}: 'risk' debe ser lista no vacía de P0–P3`)
+    fail(`${file}: 'risk' debe ser lista no vacía de small|large|high-risk`)
   }
   if (typeof c['doc'] !== 'string' || c['doc'].length < 3) fail(`${file}: 'doc' inválido`)
   if (c['context_budget_ref'] !== 'policy/AGENTS.md#7-gobernanza-de-contexto') {
