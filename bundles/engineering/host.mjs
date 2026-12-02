@@ -86,6 +86,18 @@ const MODE = {
   },
 }
 
+const CHANGES = {
+  name: 'dream-changes',
+  description:
+    'Agrega el estado Git y diffs del repositorio principal y de todos los Git worktrees activos (inspirado en /gentle:changes).',
+  async handler() {
+    const r = runScript([process.execPath, join(REPO_ROOT, 'scripts', 'worktree-guard.ts'), 'changes'], 30000)
+    return r.ok
+      ? { kind: 'success', text: r.text }
+      : { kind: 'error', text: r.text || 'dream-changes falló sin salida' }
+  },
+}
+
 const STATUS = {
   name: 'dream-status',
   description: 'Métricas del proceso de ingeniería del workspace actual.',
@@ -279,6 +291,7 @@ export function apply(ctx) {
         commands.register(DOCTOR),
         commands.register(STATUS),
         commands.register(MODE),
+        commands.register(CHANGES),
         commands.register(PRESETS),
         commands.register(TOOLS),
       ]

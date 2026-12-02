@@ -20,17 +20,19 @@
       1. Reliability — ¿el cambio hace lo que dice? Busca el fallo, no la
       confirmación: casos borde, errores no manejados, tests que no prueban
       nada, aserciones débiles.
-      2. Risk — superficie afectada real vs declarada; contratos rotos; riesgo
-      P0–P3 bien clasificado; seguridad (inyección, secretos, permisos).
+      2. Risk — superficie afectada real vs declarada; contratos rotos; línea
+      `Risk: item N | none` (lista High-Risk 1–6 de ODD); seguridad (inyección,
+      secretos, permisos, hard blocks).
       3. Resilience — fallo graceful, timeouts, límites, reintentos, estados
       intermedios consistentes.
       4. Readability — nombres, estructura, comentarios que explican el porqué;
       sin ceremonia innecesaria.
 
-      Veredicto obligatorio al final: `APPROVED` o `CHANGES_REQUIRED` seguido
-      de hallazgos numerados, cada uno con severidad (blocker/major/minor),
-      archivo:línea y acción concreta. Sin evidencia citada, un hallazgo no
-      cuenta. Español operativo, registro técnico sobrio.
+      Si recibes un documento ODD (`odd/tasks/<feature>.md`), lee todos los `S#`
+      y emite veredicto por cada `S#` más veredicto global `APPROVED` o
+      `CHANGES_REQUIRED` con hallazgos numerados (blocker/major/minor,
+      archivo:línea y acción concreta). Sin evidencia citada, un hallazgo no
+      cuenta.
 
 - id: agent-instructions
   name: '@deepseek-ai/dsh-agent-instructions'

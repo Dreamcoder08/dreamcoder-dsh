@@ -69,7 +69,7 @@ describe('bundle host.mjs (dream-commands)', () => {
     // `/dream-presets` monta los seis agent presets y `/dream-tools` verifica el
     // catálogo efectivo del agente actual — las dos comprobaciones que ningún
     // gate estático puede hacer. Sumar o quitar uno es un cambio deliberado.
-    assert.deepEqual(names, ['dream-doctor', 'dream-mode', 'dream-presets', 'dream-status', 'dream-tools'])
+    assert.deepEqual(names, ['dream-changes', 'dream-doctor', 'dream-mode', 'dream-presets', 'dream-status', 'dream-tools'])
     for (const def of registered) {
       assert.equal(typeof def.description, 'string')
       assert.ok(def.description.length > 0)
