@@ -19,8 +19,34 @@
 // con tsgo 7.x.
 
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+
+export const PERMISSION_MODES = ['normal', 'auto', 'yolo', 'super-yolo'] as const
+export type PermissionMode = (typeof PERMISSION_MODES)[number]
+
+export function isPermissionMode(v: string): v is PermissionMode {
+  return (PERMISSION_MODES as readonly string[]).includes(v)
+}
+
+export function readPermissionMode(workdir = process.cwd()): PermissionMode {
+  const envMode = process.env.DREAM_PERMISSION_MODE
+  if (envMode !== undefined && isPermissionMode(envMode)) return envMode
+  const p = join(workdir, '.evidence', 'permission-mode.txt')
+  if (existsSync(p)) {
+    const raw = readFileSync(p, 'utf8').trim()
+    if (isPermissionMode(raw)) return raw
+  }
+  return 'normal'
+}
+
+export function writePermissionMode(mode: PermissionMode, workdir = process.cwd()): string {
+  const dir = join(workdir, '.evidence')
+  mkdirSync(dir, { recursive: true })
+  const p = join(dir, 'permission-mode.txt')
+  writeFileSync(p, mode + '\n')
+  return p
+}
 
 // ── Patrones P5 (policy/AGENTS.md §3): irreversible o alto radio ─────────────
 // El matching se hace sobre una línea NORMALIZADA (flags globales como
@@ -145,6 +171,45 @@ export function classifyCommand(argv: readonly string[]): Classification {
   return { level, blocked: false, reasons }
 }
 
+export interface ModeEvaluation {
+  level: Classification['level']
+  mode: PermissionMode
+  decision: 'allow' | 'prompt' | 'block'
+  hardBlocked: boolean
+  reasons: string[]
+}
+
+/**
+ * Evaluates a command under a gentle-shell-inspired permission mode.
+ * Hard blocks (P5 destructive ops and sensitive paths) remain IMMUTABLE across
+ * ALL modes, including `super-yolo`.
+ */
+export function evaluateModePolicy(argv: readonly string[], mode: PermissionMode = 'normal'): ModeEvaluation {
+  const c = classifyCommand(argv)
+  if (c.blocked || c.level === 'P5') {
+    return { level: c.level, mode, decision: 'block', hardBlocked: true, reasons: c.reasons }
+  }
+  if (c.level === 'P4') {
+    return {
+      level: c.level,
+      mode,
+      decision: mode === 'super-yolo' ? 'allow' : 'prompt',
+      hardBlocked: false,
+      reasons: c.reasons,
+    }
+  }
+  if (c.level === 'P3') {
+    return {
+      level: c.level,
+      mode,
+      decision: mode === 'normal' ? 'prompt' : 'allow',
+      hardBlocked: false,
+      reasons: c.reasons,
+    }
+  }
+  return { level: c.level, mode, decision: 'allow', hardBlocked: false, reasons: c.reasons }
+}
+
 export function isSensitivePath(p: string): boolean {
   return SENSITIVE_PATH_PATTERNS.some((re) => re.test(p))
 }
@@ -183,55 +248,101 @@ function audit(event: string, detail: Record<string, string>): boolean {
 
 const USAGE =
   'Uso:\n' +
-  '  node scripts/security-gate.ts classify    -- <comando [args…]>\n' +
-  '  node scripts/security-gate.ts command     -- <comando [args…]>\n' +
+  '  node scripts/security-gate.ts classify [--mode <normal|auto|yolo|super-yolo>] -- <comando [args…]>\n' +
+  '  node scripts/security-gate.ts command  [--mode <normal|auto|yolo|super-yolo>] -- <comando [args…]>\n' +
+  '  node scripts/security-gate.ts mode     [get | set <normal|auto|yolo|super-yolo>]\n' +
   '  node scripts/security-gate.ts stage-check\n'
 
-const argv = process.argv.slice(2)
-const mode = argv[0]
-const sep = argv.indexOf('--')
+function runCli(): void {
+  const argv = process.argv.slice(2)
+  const mode = argv[0]
+  const sep = argv.indexOf('--')
 
-if (mode === 'stage-check') {
-  const files = stagedFiles()
-  const badPaths = files.filter(isSensitivePath)
-  const leakedKeys = stagedAddedLines().filter((l) => PRIVATE_KEY_MARKER.test(l))
-  if (badPaths.length === 0 && leakedKeys.length === 0) {
-    console.log(`✔ stage-check OK — ${files.length} archivo(s) staged sin rutas sensibles ni claves privadas`)
-    process.exit(0)
-  }
-  for (const f of badPaths) console.error(`✘ ruta sensible staged: ${f}`)
-  for (const _ of leakedKeys) console.error('✘ clave privada detectada en el diff staged')
-  console.error('✘ Commit bloqueado por security-gate (policy/AGENTS.md §4)')
-  process.exit(1)
-}
-
-if ((mode === 'classify' || mode === 'command') && sep !== -1 && sep + 1 < argv.length) {
-  const cmd = argv.slice(sep + 1)
-  const c = classifyCommand(cmd)
-  console.log(`nivel: ${c.level} · bloqueado: ${c.blocked}${c.reasons.length > 0 ? `\nmotivos: ${c.reasons.join('; ')}` : ''}`)
-  if (mode === 'classify') process.exit(0)
-
-  const bypass = process.env.DC_SECURITY_BYPASS
-  if (!c.blocked) process.exit(0)
-  if (bypass !== undefined && bypass.trim() !== '') {
-    if (!audit('bypass', { command: cmd.join(' '), reason: bypass.trim(), level: c.level })) {
-      console.error(
-        '✘ BYPASS DENEGADO: no se pudo escribir la traza de auditoría en .evidence/.' +
-          ' El escape exige registro; libera permisos de escritura y reintenta.',
-      )
-      process.exit(1)
+  if (mode === 'mode') {
+    const sub = argv[1] ?? 'get'
+    if (sub === 'get') {
+      console.log(readPermissionMode())
+      process.exit(0)
     }
-    console.error(`⚠ BYPASS auditado (${bypass.trim()}) — registrado en .evidence/security-gate-audit.jsonl`)
-    process.exit(0)
+    if (sub === 'set') {
+      const target = argv[2] ?? ''
+      if (!isPermissionMode(target)) {
+        console.error(`✘ Modo inválido '${target}'. Válidos: ${PERMISSION_MODES.join(' | ')}`)
+        process.exit(2)
+      }
+      writePermissionMode(target)
+      audit('mode-change', { mode: target })
+      console.log(`✔ Modo de permisos fijado en: ${target} (hard blocks P5/rutas sensibles siguen activos)`)
+      process.exit(0)
+    }
+    console.error(USAGE)
+    process.exit(2)
   }
-  audit('block', { command: cmd.join(' '), level: c.level, reasons: c.reasons.join('; ') })
-  console.error(
-    `✘ BLOQUEADO (P5): ${c.reasons.join('; ')}. ` +
-      `Requiere aprobación humana explícita (policy/AGENTS.md §3). ` +
-      `Escape auditable: DC_SECURITY_BYPASS="quién aprobó y cuándo" antes del comando.`,
-  )
-  process.exit(1)
+
+  if (mode === 'stage-check') {
+    const files = stagedFiles()
+    const badPaths = files.filter(isSensitivePath)
+    const leakedKeys = stagedAddedLines().filter((l) => PRIVATE_KEY_MARKER.test(l))
+    if (badPaths.length === 0 && leakedKeys.length === 0) {
+      console.log(`✔ stage-check OK — ${files.length} archivo(s) staged sin rutas sensibles ni claves privadas`)
+      process.exit(0)
+    }
+    for (const f of badPaths) console.error(`✘ ruta sensible staged: ${f}`)
+    for (const _ of leakedKeys) console.error('✘ clave privada detectada en el diff staged')
+    console.error('✘ Commit bloqueado por security-gate (policy/AGENTS.md §4)')
+    process.exit(1)
+  }
+
+  if ((mode === 'classify' || mode === 'command') && sep !== -1 && sep + 1 < argv.length) {
+    let activeMode: PermissionMode = readPermissionMode()
+    const preSep = argv.slice(1, sep)
+    for (let i = 0; i < preSep.length; i++) {
+      if (preSep[i] === '--mode') {
+        const val = preSep[++i] ?? ''
+        if (!isPermissionMode(val)) {
+          console.error(`✘ Modo inválido '${val}'. Válidos: ${PERMISSION_MODES.join(' | ')}`)
+          process.exit(2)
+        }
+        activeMode = val
+      } else {
+        console.error(USAGE)
+        process.exit(2)
+      }
+    }
+
+    const cmd = argv.slice(sep + 1)
+    const c = classifyCommand(cmd)
+    const ev = evaluateModePolicy(cmd, activeMode)
+    console.log(
+      `nivel: ${c.level} · bloqueado: ${c.blocked} · modo: ${ev.mode} · decisión: ${ev.decision}` +
+        `${c.reasons.length > 0 ? `\nmotivos: ${c.reasons.join('; ')}` : ''}`,
+    )
+    if (mode === 'classify') process.exit(0)
+
+    const bypass = process.env.DC_SECURITY_BYPASS
+    if (!c.blocked) process.exit(0)
+    if (bypass !== undefined && bypass.trim() !== '') {
+      if (!audit('bypass', { command: cmd.join(' '), reason: bypass.trim(), level: c.level, mode: ev.mode })) {
+        console.error(
+          '✘ BYPASS DENEGADO: no se pudo escribir la traza de auditoría en .evidence/.' +
+            ' El escape exige registro; libera permisos de escritura y reintenta.',
+        )
+        process.exit(1)
+      }
+      console.error(`⚠ BYPASS auditado (${bypass.trim()}) — registrado en .evidence/security-gate-audit.jsonl`)
+      process.exit(0)
+    }
+    audit('block', { command: cmd.join(' '), level: c.level, mode: ev.mode, reasons: c.reasons.join('; ') })
+    console.error(
+      `✘ BLOQUEADO (P5, modo=${ev.mode}, hard-block inmutable): ${c.reasons.join('; ')}. ` +
+        `Requiere aprobación humana explícita (policy/AGENTS.md §3). ` +
+        `Escape auditable: DC_SECURITY_BYPASS="quién aprobó y cuándo" antes del comando.`,
+    )
+    process.exit(1)
+  }
+
+  console.error(USAGE)
+  process.exit(2)
 }
 
-console.error(USAGE)
-process.exit(2)
+if (import.meta.main) runCli()
