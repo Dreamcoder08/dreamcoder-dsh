@@ -136,11 +136,11 @@ for cli in codex claude; do
   if command -v "$cli" >/dev/null 2>&1; then ok "CLI externa '$cli': $(command -v "$cli")"; else info "CLI '$cli' no instalada"; fi
 done
 
-echo "── 9. Contratos por etapa (SDD machine-readable)"
-if [ -f "$REPO_ROOT/contracts/full-sdd.json" ] && [ -f "$REPO_ROOT/schemas/stage-contract.schema.json" ]; then
-  ok "contracts/ + schema presentes ($(ls "$REPO_ROOT"/contracts/*.json 2>/dev/null | wc -l) contrato(s))"
+echo "── 9. Contratos por etapa (ODD machine-readable)"
+if [ -f "$REPO_ROOT/contracts/odd.json" ] && [ -f "$REPO_ROOT/schemas/stage-contract.schema.json" ]; then
+  ok "contracts/odd.json + schema presentes ($(ls "$REPO_ROOT"/contracts/*.json 2>/dev/null | wc -l) contrato(s))"
 else
-  bad "falta contracts/ o schemas/stage-contract.schema.json en el repo"
+  bad "falta contracts/odd.json o schemas/stage-contract.schema.json en el repo"
 fi
 if [ -f "$REPO_ROOT/scripts/context-governor.ts" ]; then
   ok "context-governor disponible (gate de presión de contexto §7)"

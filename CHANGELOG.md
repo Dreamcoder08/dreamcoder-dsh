@@ -7,6 +7,15 @@ y el versionado respeta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added / Changed (Full Gentleman ODD & `gentle-shell`-inspired architecture)
+
+- **Full ODD Protocol**: Replaced the 10-stage SDD pipeline (`direct`/`mini-sdd`/`full-sdd`, `sdd-gate.ts`, `sdd-specs.ts`) with the 7-step **Organic Driven Development (ODD)** protocol (`Authorize → Explore → Resolve uncertainty → Classify → Track → Implement → Close`) in `policy/AGENTS.md`, `bundles/engineering/cordis.patch.yml`, `workflows/odd.md`, and `contracts/odd.json`.
+- **ODD CLI Tooling**: Added `scripts/odd-tasks.ts` (`init`/`validate`/`status` fail-closed for `odd/tasks/<feature>.md`) and `scripts/odd-gate.ts` (7-step runtime gate integrated with `scripts/evidence-ledger.ts --odd`).
+- **Engram v1.20+ Protocol**: Upgraded `bundles/engineering/skills/memory-gate/SKILL.md` and `policy/AGENTS.md` §6 with mandatory `mem_current_project` startup resolution, `mem_review` lifecycle, proactive `mem_save` (`capture_prompt: false` for automated mirrors), `mem_session_summary` close/post-compaction recovery, and 4-step ODD resume.
+- **`gentle-shell` Permission Modes & Hard Blocks**: Extended `scripts/security-gate.ts` and `bundles/engineering/host.mjs` with `/dream-mode <normal|auto|yolo|super-yolo>` while keeping sensitive paths and P5 catastrophic commands immutably blocked in all modes.
+- **`gentle-shell` Worktrees & `/dream-changes`**: Added `scripts/worktree-guard.ts` (disjoint writer surface checker + multi-worktree Git diff aggregator) and `/dream-changes` in `bundles/engineering/host.mjs`, plus ODD handoff-by-reference in `implementer`/`reviewer` presets.
+- **Live Skill Registry & ODD Skills**: Added `scripts/skill-registry.ts` (body-free `.atl/skill-registry.md` generator), `work-unit-commits`, `judgment-day`, and `docs/reference/gentle-shell-odd-bar.md`.
+
 ### Changed (ronda de calidad 6 — documentación al nivel del referente)
 
 Se tomaron los cuatro rasgos que definen la documentación de gentle-pi y se
