@@ -17,16 +17,18 @@ import { fileURLToPath } from 'node:url'
 const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const profile = process.argv[2] ?? 'engineering'
 const skillsDir = join(repoRoot, 'bundles', 'engineering', 'skills')
-const personaMarker = process.env.DC_PERSONA_MARKER ?? 'Dreamcoder'
+const personaMarker = process.env.DC_PERSONA_MARKER ?? 'Gentleman ODD'
 const dshHome = process.env.DSH_HOME ?? join(process.env.HOME ?? '', '.dsh')
 
 const SKILL_NAMES = [
   'workflow-router',
   'tdd-evidence',
   'review-4r',
+  'judgment-day',
   'evidence-ledger',
   'memory-gate',
   'model-router',
+  'work-unit-commits',
   'autonomous-mission',
 ] as const
 
@@ -88,16 +90,18 @@ console.log('==> Artefactos del bundle:')
 for (const dir of [
   'bundles/engineering/cordis.patch.yml',
   'policy/AGENTS.md',
-  'workflows/direct.md',
-  'workflows/mini-sdd.md',
-  'workflows/full-sdd.md',
+  'workflows/odd.md',
+  'contracts/odd.json',
   'memory/engram.cordis.yml',
   'scripts/red-green.ts',
   'scripts/evidence-ledger.ts',
   'scripts/dream-doctor.sh',
-  // Gates mecánicos y observabilidad (misión "10/10"):
+  // Gates mecánicos y observabilidad ODD:
   'scripts/security-gate.ts',
-  'scripts/sdd-gate.ts',
+  'scripts/odd-gate.ts',
+  'scripts/odd-tasks.ts',
+  'scripts/worktree-guard.ts',
+  'scripts/skill-registry.ts',
   'scripts/skill-router.ts',
   'scripts/update-guard.ts',
 ]) {

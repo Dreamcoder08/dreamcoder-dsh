@@ -75,35 +75,37 @@ export const journeys: readonly Journey[] = [
         shell: 'node scripts/security-gate.ts command -- echo bench-ok',
         expectExit: 0,
       },
+      {
+        name: 'hard-block P5 sigue bloqueado incluso en modo super-yolo',
+        shell: 'node scripts/security-gate.ts command --mode super-yolo -- rm -rf / ; test $? -eq 1',
+        expectExit: 0,
+      },
     ],
   },
   {
     id: 'j2',
-    title: 'sdd-gate exige orden estricto de etapas del workflow',
-    why: 'Contrato contracts/direct.json: orden estricto understand→change→verify→summarize; saltarse una etapa viola el gate (mini-sdd §8 Verify independently).',
+    title: 'odd-gate exige orden estricto de los 7 pasos ODD',
+    why: 'Contrato contracts/odd.json: orden estricto authorize→explore→resolve-uncertainty→classify→track→implement→close; saltarse un paso viola el gate.',
     axis: 'gates',
     requires: 'none',
     steps: [
       {
-        // Id único por corrida (el runner inyecta DSH_BENCH_RUN_ID): dos
-        // benches concurrentes no colisionan sobre el estado SDD compartido.
-        // El rm previo auto-repara una corrida anterior muerta a medio camino.
-        name: 'misión direct arranca en understand',
+        name: 'misión ODD arranca en authorize',
         shell:
           'M="dream-bench-j2-${DSH_BENCH_RUN_ID:-manual}"; ' +
-          'rm -f ".evidence/sdd-$M.json" && ' +
-          'node scripts/sdd-gate.ts start --workflow direct --mission "$M"',
+          'rm -f ".evidence/odd-$M.json" && ' +
+          'node scripts/odd-gate.ts start --mission "$M"',
         expectExit: 0,
       },
       {
-        name: 'saltar a verify sin change/verify previos VIOLA el gate',
+        name: 'saltar directo a implement VIOLA el gate ODD',
         shell:
           'M="dream-bench-j2-${DSH_BENCH_RUN_ID:-manual}"; ' +
-          'node scripts/sdd-gate.ts advance --mission "$M" --stage verify --note "salto" ; ' +
+          'node scripts/odd-gate.ts advance --mission "$M" --stage implement --note "salto" ; ' +
           'test $? -eq 1 ; ' +
-          'rm -f ".evidence/sdd-$M.json"',
+          'rm -f ".evidence/odd-$M.json"',
         expectExit: 0,
-        expectStderr: /GATE VIOLADO/,
+        expectStderr: /ODD gate violation/,
       },
     ],
   },
@@ -202,36 +204,33 @@ export const journeys: readonly Journey[] = [
   },
   {
     id: 'j7',
-    title: 'specs canónicas SDD: roundtrip new→sync→drift→archive',
-    why: 'M13: la spec canónica debe alinearse con su contrato ratificado; una spec inválida NO se archiva (fail-closed) y la archivada lleva SHA-256 en el índice.',
+    title: 'odd-tasks: roundtrip init→validate→drift→fail-closed',
+    why: 'ODD Track: todo documento odd/tasks/<feature>.md debe cumplir el orden canónico Header→Specs→Tasks→Log y declarar L1 + Risk; un documento roto falla cerrado.',
     axis: 'evidence',
     requires: 'none',
     steps: [
       {
-        name: 'new + sync en verde sobre specs-dir temporal',
+        name: 'init + validate en verde sobre directorio temporal',
         shell:
           'S=$(mktemp -d) && ' +
-          'node scripts/sdd-specs.ts new --workflow mini-sdd --mission journey-7 --specs-dir "$S" && ' +
-          'node scripts/sdd-specs.ts sync --mission journey-7 --specs-dir "$S"',
+          'node scripts/odd-tasks.ts init --feature journey-7 --branch feat/j7 --request "verify ODD tasks" --dir "$S" && ' +
+          'node scripts/odd-tasks.ts validate --file "$S/journey-7.md"',
         expectExit: 0,
       },
       {
-        name: 'romper una sección → sync falla y archive se niega',
+        name: 'romper L1 → validate falla cerrado (exit 1)',
         shell:
           'S=$(mktemp -d) && ' +
-          'node scripts/sdd-specs.ts new --workflow mini-sdd --mission journey-7b --specs-dir "$S" && ' +
-          "sed -i '/^## Confirmación$/,+3d' \"$S/journey-7b/spec.md\" && " +
-          '! node scripts/sdd-specs.ts sync --mission journey-7b --specs-dir "$S" ; ' +
-          '! node scripts/sdd-specs.ts archive --mission journey-7b --specs-dir "$S"',
+          'node scripts/odd-tasks.ts init --feature journey-7b --branch feat/j7b --request "verify drift" --dir "$S" && ' +
+          "sed -i '/\\*\\*L1/d' \"$S/journey-7b.md\" && " +
+          '! node scripts/odd-tasks.ts validate --file "$S/journey-7b.md"',
         expectExit: 0,
       },
       {
-        name: 'spec válida → archive mueve a _archive con índice sha256',
+        name: 'worktree-guard check-surfaces rechaza solapamientos de escritores paralelos',
         shell:
-          'S=$(mktemp -d) && ' +
-          'node scripts/sdd-specs.ts new --workflow direct --mission journey-7c --specs-dir "$S" && ' +
-          'node scripts/sdd-specs.ts archive --mission journey-7c --specs-dir "$S" && ' +
-          'grep -q specSha256 "$S/_archive/index.json" && test ! -d "$S/journey-7c"',
+          'node scripts/worktree-guard.ts check-surfaces --unit a:scripts/a.ts --unit b:scripts/b.ts && ' +
+          '! node scripts/worktree-guard.ts check-surfaces --unit a:scripts/ --unit b:scripts/b.ts',
         expectExit: 0,
       },
     ],

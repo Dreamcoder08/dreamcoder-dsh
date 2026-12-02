@@ -136,11 +136,11 @@ for cli in codex claude; do
   if command -v "$cli" >/dev/null 2>&1; then ok "CLI externa '$cli': $(command -v "$cli")"; else info "CLI '$cli' no instalada"; fi
 done
 
-echo "── 9. Contratos por etapa (SDD machine-readable)"
-if [ -f "$REPO_ROOT/contracts/full-sdd.json" ] && [ -f "$REPO_ROOT/schemas/stage-contract.schema.json" ]; then
-  ok "contracts/ + schema presentes ($(ls "$REPO_ROOT"/contracts/*.json 2>/dev/null | wc -l) contrato(s))"
+echo "── 9. Contratos por etapa (ODD machine-readable)"
+if [ -f "$REPO_ROOT/contracts/odd.json" ] && [ -f "$REPO_ROOT/schemas/stage-contract.schema.json" ]; then
+  ok "contracts/odd.json + schema presentes ($(ls "$REPO_ROOT"/contracts/*.json 2>/dev/null | wc -l) contrato(s))"
 else
-  bad "falta contracts/ o schemas/stage-contract.schema.json en el repo"
+  bad "falta contracts/odd.json o schemas/stage-contract.schema.json en el repo"
 fi
 if [ -f "$REPO_ROOT/scripts/context-governor.ts" ]; then
   ok "context-governor disponible (gate de presión de contexto §7)"
@@ -180,8 +180,11 @@ else
   ok "DSH_PERMISSION_MODE=$MODE (sandbox y approval activos por defecto)"
 fi
 
-echo "── 11. Gates SDD y presupuesto de skills"
-[ -f "$REPO_ROOT/scripts/sdd-gate.ts" ] && ok "sdd-gate disponible (orden de etapas exigido en runtime)" || bad "falta scripts/sdd-gate.ts"
+echo "── 11. Gates ODD, worktrees y presupuesto de skills"
+[ -f "$REPO_ROOT/scripts/odd-gate.ts" ] && ok "odd-gate disponible (7 pasos ODD exigidos en runtime)" || bad "falta scripts/odd-gate.ts"
+[ -f "$REPO_ROOT/scripts/odd-tasks.ts" ] && ok "odd-tasks disponible (validación fail-closed de odd/tasks/)" || bad "falta scripts/odd-tasks.ts"
+[ -f "$REPO_ROOT/scripts/worktree-guard.ts" ] && ok "worktree-guard disponible (/dream-changes + superficies disjuntas)" || bad "falta scripts/worktree-guard.ts"
+[ -f "$REPO_ROOT/scripts/skill-registry.ts" ] && ok "skill-registry disponible (índice body-free vivo)" || bad "falta scripts/skill-registry.ts"
 [ -f "$REPO_ROOT/scripts/skill-router.ts" ] && ok "skill-router disponible (presupuesto máx 3, §10)" || bad "falta scripts/skill-router.ts"
 
 echo "── 12. Vanguardia (pin vs upstream)"

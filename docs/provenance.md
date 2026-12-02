@@ -36,10 +36,12 @@ accidente.
 |---|---|---|---|
 | `autonomous-mission` | `dreamcoder` | original | No aparece en gentle-pi ni en gentle-ai |
 | `evidence-ledger` | `gentleman-programming` | **por-confirmar** | Ver "Punto abierto" |
-| `memory-gate` | `dreamcoder` | original | No aparece en gentle-pi ni en gentle-ai |
+| `judgment-day` | `gentleman-programming` | adaptada | Adaptada de Gentle AI / `gentle-shell` ODD dual-review |
+| `memory-gate` | `gentleman-programming` | adaptada | Adaptada del protocolo Engram v1.20+ de Gentle AI / `gentle-shell` |
 | `model-router` | `dreamcoder` | original | No aparece en gentle-pi ni en gentle-ai |
 | `review-4r` | `gentleman-programming` | **por-confirmar** | Ver "Punto abierto" |
 | `tdd-evidence` | `gentleman-programming` | **por-confirmar** | Ver "Punto abierto" |
+| `work-unit-commits` | `gentleman-programming` | adaptada | Adaptada de Gentle AI / `gentle-shell` ODD work-unit slicing |
 | `workflow-router` | `gentleman-programming` | **por-confirmar** | Ver "Punto abierto" |
 
 ## Punto abierto (requiere decisión del mantenedor)

@@ -13,11 +13,14 @@
 
 **Convierte DeepSeek Harness en un entorno de ingeniería disciplinado, sin tocar su core.**
 
-Dreamcoder DSH instala la **capa operativa de ingeniería Gentle-AI** como *bundle
-out-of-tree*: un pipeline de diez etapas obligatorias, clasificación de riesgo
-P0–P3 antes de tocar código, subagentes con roles separados (quien implementa
-jamás se autoaprueba), TDD con evidencia observable, receipts derivados de Git,
-presupuestos de contexto, routing explícito de modelos y autonomía acotada.
+Dreamcoder DSH instala la **capa operativa de ingeniería Gentleman ODD**
+(inspirada en `gentle-ai` y [`gentle-shell`](https://github.com/Gentleman-Programming/gentle-shell),
+ver [docs/reference/gentle-shell-odd-bar.md](docs/reference/gentle-shell-odd-bar.md)) como *bundle
+out-of-tree*: protocolo **ODD de siete pasos**, dimensionamiento Small/Large +
+6 ítems High-Risk, tracking en `odd/tasks/` + Engram v1.20+, modos de permiso
+`/dream-mode` (`normal|auto|yolo|super-yolo`) con hard blocks inmutables,
+agregador multi-worktree `/dream-changes`, subagentes con roles separados,
+TDD con evidencia observable y receipts derivados de Git.
 
 DeepSeek Harness ya tiene herramientas potentes. Este bundle añade la disciplina
 para usarlas bien: mantiene la evidencia de revisión derivada de Git en lugar de
@@ -177,20 +180,18 @@ sin build step— tipado con la línea 7.x del compilador nativo
 
 ## Cómo decide el harness qué hacer
 
-Toda tarea recorre el mismo pipeline de diez etapas: **Architect → Clarify →
-Classify risk → Select workflow → Retrieve context → Delegate → Implement →
-Verify independently → Review → Publish evidence**. Ninguna etapa se omite en
-silencio: si no aporta (p. ej. Clarify en un typo), se declara omitida en una
-línea del reporte.
+Toda tarea recorre el mismo protocolo **ODD de siete pasos**: **Authorize →
+Explore → Resolve uncertainty → Classify → Track → Implement → Close**.
+Ninguna mutación ocurre sin autorización explícita, y las tareas grandes crean
+automáticamente su documento `odd/tasks/<feature>.md` y su espejo en Engram.
 
-Ese pipeline vive en la persona del bundle
-(`bundles/engineering/cordis.patch.yml`) y el agente lo sigue **por contrato**,
-no por imposición del host. Lo que sí es mecánico es el orden de etapas dentro
-de un workflow concreto: `scripts/sdd-gate.ts` rechaza avanzar fuera de orden en
-`mini-sdd` y `full-sdd`, y `contracts/*.json` declara esas etapas con sus
-criterios. En P0/P1 (`direct`) el pipeline es contractual. El test
-`scripts/claims-vs-artifacts.test.ts` ata la lista al artefacto: si una etapa se
-renombra, se reordena o desaparece, la suite falla.
+Ese protocolo vive en la persona del bundle
+(`bundles/engineering/cordis.patch.yml`) y en `policy/AGENTS.md`. El orden de
+pasos se valida mecánicamente con `scripts/odd-gate.ts` contra
+`contracts/odd.json`, y `scripts/odd-tasks.ts` valida la estructura fail-closed
+de `odd/tasks/<feature>.md`. El test `scripts/claims-vs-artifacts.test.ts` ata
+la lista al artefacto: si un paso se renombra, se reordena o desaparece, la
+suite falla.
 
 El objetivo no es ceremonia: es evitar el caos accidental. La clasificación de
 riesgo decide cuánto proceso aplica:
@@ -315,10 +316,12 @@ suite falla.
 | `pnpm bench` | Mini-bench MODO DRIVEN: ejecuta los journeys de `bench/` y deja recibo en `.evidence/bench-latest.json` · `--list` muestra el corpus sin ejecutar · `--json` emite un objeto JSON machine-readable por stdout (CI/tooling) · `--only j1,j2` subset |
 | `pnpm typecheck` | `tsgo --noEmit` sobre todo el tooling |
 | `node scripts/red-green.ts` | Ciclo TDD completo RED→GREEN→TRIANGULATE→REFACTOR con evidencia |
-| `node scripts/evidence-ledger.ts` | Receipt de misión derivado de Git; `--sdd <misión>` exige el gate SDD |
-| `node scripts/security-gate.ts` | Gate P0–P5: bloquea P5 y rutas sensibles; bypass auditable |
-| `node scripts/sdd-gate.ts` | Orden de etapas SDD exigido en runtime (contratos machine-readable) |
-| `node scripts/sdd-specs.ts` | Specs canónicas SDD: `new`/`sync`/`archive` alineadas al contrato; SHA-256 en el índice de archivo |
+| `node scripts/evidence-ledger.ts` | Receipt de misión derivado de Git; `--odd <misión>` exige el gate ODD |
+| `node scripts/security-gate.ts` | Modos `normal\|auto\|yolo\|super-yolo` + gate P0–P5: hard blocks inmutables y bypass auditable |
+| `node scripts/odd-gate.ts` | Orden de los 7 pasos ODD exigido en runtime (`contracts/odd.json`) |
+| `node scripts/odd-tasks.ts` | Documentos `odd/tasks/<feature>.md`: `init`/`validate`/`status` fail-closed |
+| `node scripts/worktree-guard.ts` | Guard de superficies disjuntas y agregador multi-worktree (`/dream-changes`) |
+| `node scripts/skill-registry.ts` | Generador vivo body-free del índice de skills (`.atl/skill-registry.md`) |
 | `node scripts/context-governor.ts` | Lee el uso real de sesión y emite `context:ok\|warning\|critical` como gate componible |
 | `node scripts/skill-router.ts` | Presupuesto de skills: top-3 por relevancia, resto diferido |
 | `node scripts/update-guard.ts` | Vanguardia: pin local vs última release upstream (cache offline) |
@@ -395,16 +398,16 @@ Fases implementadas:
 - **M10** observabilidad: `dream-doctor.sh` (12 secciones en su origen; 13 hoy) + `dream-metrics.ts` (tokens/task aprox, rework % derivado de Git, ciclos COMPLETE) + registros en `.evidence/`.
 - **M11** autonomía acotada: goals persistidos + jobs con límites duros (§9).
 - **M12** mini-bench driven: corpus de journeys `bench/` + runner `scripts/dream-bench.ts` — los tests validan declaraciones, solo el modo driven prueba ejecución (recibo en `.evidence/bench-latest.json`).
-- **M13** specs canónicas SDD: `scripts/sdd-specs.ts` persiste la spec de cada misión alineada con su contrato (`sync`) y la archiva con SHA-256 (`archive`, fail-closed).
+- **M13** tracking ODD (`odd/tasks/`): `scripts/odd-tasks.ts` crea y valida `odd/tasks/<feature>.md` (Header → `## Specs` → `## Tasks` → `## Log`, `L1` y `Risk:`), fail-closed.
 - **M14** hook bridge Claude Code (parcial): `scripts/cc-hook-guard.ts` + `hooks/claude-hooks.template.json` + flag `install.sh --with-hook-bridge` listos; la ACTIVACIÓN del puente queda bloqueada por empaquetado upstream — `@deepseek-ai/dsh-hooks-claude-code` declara deps `workspace:^` de paquetes sin publicar en npm, imposibles de resolver fuera del monorepo DSH. El instalador falla RUIDOSO nombrando el paquete; se reactiva cuando upstream publique.
 
 Enforcement mecánico (misión "10/10"):
 
-- **security-gate**: la jerarquía P0–P5 (§3–§4) tiene dientes — deny-list P5,
-  rutas sensibles bloqueadas, hook pre-commit y escape auditable vía
+- **security-gate**: modos `normal|auto|yolo|super-yolo` (`/dream-mode`), deny-list P5,
+  rutas sensibles bloqueadas de forma inmutable incluso en `super-yolo`, hook pre-commit y escape auditable vía
   `DC_SECURITY_BYPASS`.
-- **sdd-gate**: saltarse una etapa del workflow elegido falla mecánicamente
-  (`advance` valida orden contra `contracts/*.json`); `evidence-ledger --sdd`
+- **odd-gate**: saltarse un paso ODD falla mecánicamente
+  (`advance` valida orden contra `contracts/odd.json`); `evidence-ledger --odd`
   niega el receipt a misiones incompletas.
 - **skill-router**: el presupuesto "máx 3 skills" (§10) es ejecutable, no
   disciplina textual.
@@ -440,7 +443,7 @@ verificado, se dice acá y en el documento de la capacidad — no se deja implí
 
 | Capacidad | Verificado | NO se afirma |
 |---|---|---|
-| Pipeline de diez etapas | La persona del bundle enumera las diez etapas en orden, y `scripts/claims-vs-artifacts.test.ts` lo ata al artefacto | Cumplimiento mecánico en P0/P1: ahí el pipeline es contractual. En P2/P3 el orden sí lo impone `sdd-gate` |
+| Protocolo ODD de siete pasos | La persona del bundle enumera los siete pasos ODD en orden, y `scripts/claims-vs-artifacts.test.ts` lo ata al artefacto | Cumplimiento mecánico en sesiones sin `odd-gate`: el orden lo impone `scripts/odd-gate.ts` cuando se invoca |
 | Instalación | E2E con `dsh` simulado (layout, idempotencia, dependencias preservadas) y una instalación real: roster con los 6 presets, doctor en 0, manifiesto sin drift | Que `--with-engram`, `--with-hooks` y `--with-hook-bridge` funcionen: el E2E **no** los ejerce (requieren binarios y un checkout de DSH) |
 | Seis agent presets | Los seis aparecen en el roster con `trust: user` y **montan** con el mismo camino que el arranque de sesión (`/dream-presets`) | Que una sesión real de cada rol produzca exactamente el catálogo esperado: eso se comprueba con `/dream-tools`, no automáticamente |
 | Límites duros de `explorer` y `architect` | Su composición declara la máscara `deny: [write, edit]`, el paquete resuelve y el preset monta | Que el catálogo efectivo en sesión esté libre de `write`/`edit`: la máscara se aplica en `agent/created`, que el montaje no dispara, así que **depende de que el agente se una al preset en ese momento**. Observado: un agente creado por un camino que no hace ese join queda sin catálogo de rol — y sin máscara, aunque `write`/`edit` tampoco aparezcan (por ausencia de `tool-fs`, no por la máscara). Se verifica con `/dream-tools` dentro de una sesión de esos roles, que ahora reporta error si el agente no se unió a ningún preset |

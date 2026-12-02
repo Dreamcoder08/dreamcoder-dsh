@@ -52,7 +52,7 @@ lo que promete".
 | 8 | Proveedores de subagente | Providers core `spawn` y `fork` compuestos; externos codex / claude-code detectados (opcionales); CLIs presentes | Patch huérfano: reinstalar los paquetes (`install.sh --with-external-subagents`) |
 | 9 | Contratos SDD | `contracts/` + schema presentes, `scripts/context-governor.ts`, Node ≥26 y `verify-contracts` en verde | Actualizar Node o corregir contratos según la línea ✘ |
 | 10 | Seguridad mecánica | `scripts/security-gate.ts` presente, hook pre-commit instalado (opcional) y `DSH_PERMISSION_MODE` ≠ `danger-full-access` | `install.sh --with-hooks`; no operar en danger-full-access |
-| 11 | Gates SDD y skills | `scripts/sdd-gate.ts` y `scripts/skill-router.ts` disponibles | Restaurar los archivos señalados |
+| 11 | Gates ODD y skills | `scripts/odd-gate.ts`, `scripts/odd-tasks.ts`, `scripts/worktree-guard.ts`, `scripts/skill-registry.ts` y `scripts/skill-router.ts` disponibles | Restaurar los archivos señalados |
 | 12 | Vanguardia | Pin local vs upstream usando el cache offline (`node scripts/update-guard.ts --offline`) | Correr el guard con red para refrescar el cache |
 | 13 | Procedencia | SHA-256 de `$DSH_HOME` contra el manifiesto (`dream-manifest.sh verify`) | Regenerar el manifiesto reinstalando |
 
