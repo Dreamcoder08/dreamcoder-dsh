@@ -1,0 +1,142 @@
+{
+  "$schema": "../schemas/stage-contract.schema.json",
+  "workflow": "odd",
+  "risk": ["small", "large", "high-risk"],
+  "doc": "../workflows/odd.md",
+  "context_budget_ref": "policy/AGENTS.md#7-gobernanza-de-contexto",
+  "stages": [
+    {
+      "id": "authorize",
+      "heading": "Authorize",
+      "executes": "orquestador",
+      "inputs": ["user request", "current workspace git status"],
+      "outputs": ["explicit mutation authorization or read-only boundary"],
+      "exit_criteria": ["mutation authorization established or single focused clarification requested"],
+      "model_profile": {
+        "role": "orquestador",
+        "compute": "session",
+        "fresh_context": false
+      },
+      "token_budget": {
+        "franja": "identidad+reglas",
+        "fraction": 0.1
+      },
+      "allowed_tools": ["read", "grep", "glob"],
+      "memory_policy": "orquestador-recupera"
+    },
+    {
+      "id": "explore",
+      "heading": "Explore",
+      "executes": "explorer",
+      "inputs": ["authorized request", "repository tree", "engram project resolution"],
+      "outputs": ["bounded path:line evidence map within inline budget or explorer handoff"],
+      "exit_criteria": ["affected files, contracts, and invariants verified from real code"],
+      "model_profile": {
+        "role": "explorer",
+        "compute": "fast",
+        "fresh_context": true
+      },
+      "token_budget": {
+        "franja": "codigo-y-contexto",
+        "fraction": 0.25
+      },
+      "allowed_tools": ["read", "grep", "glob"],
+      "memory_policy": "orquestador-recupera"
+    },
+    {
+      "id": "resolve-uncertainty",
+      "heading": "Resolve uncertainty",
+      "executes": "orquestador",
+      "inputs": ["exploration evidence", "open product or architectural questions"],
+      "outputs": ["resolved decisions or lossless blocking prompt awaiting human input"],
+      "exit_criteria": ["no consequential product uncertainty or unproven high-risk premise remains"],
+      "model_profile": {
+        "role": "orquestador",
+        "compute": "capable",
+        "fresh_context": false
+      },
+      "token_budget": {
+        "franja": "artefactos-de-tarea",
+        "fraction": 0.1
+      },
+      "allowed_tools": ["read", "grep", "glob"],
+      "memory_policy": "orquestador-recupera"
+    },
+    {
+      "id": "classify",
+      "heading": "Classify",
+      "executes": "orquestador",
+      "inputs": ["verified scope", "3-criteria Small test", "6-item High-Risk list"],
+      "outputs": ["task size classification (small|large) and explicit Risk line"],
+      "exit_criteria": ["classification emitted without relying on file count alone"],
+      "model_profile": {
+        "role": "orquestador",
+        "compute": "session",
+        "fresh_context": false
+      },
+      "token_budget": {
+        "franja": "identidad+reglas",
+        "fraction": 0.05
+      },
+      "allowed_tools": ["read", "grep"],
+      "memory_policy": "ninguna"
+    },
+    {
+      "id": "track",
+      "heading": "Track",
+      "executes": "orquestador",
+      "inputs": ["large task classification", "verbatim user requirements"],
+      "outputs": ["odd/tasks/<feature>.md and Engram mirror odd/<feature>/tasks (large only)"],
+      "exit_criteria": ["feature document and Engram mirror created and read back before first source write"],
+      "model_profile": {
+        "role": "orquestador",
+        "compute": "session",
+        "fresh_context": false
+      },
+      "token_budget": {
+        "franja": "artefactos-de-tarea",
+        "fraction": 0.15
+      },
+      "allowed_tools": ["read", "write", "edit"],
+      "memory_policy": "orquestador-recupera"
+    },
+    {
+      "id": "implement",
+      "heading": "Implement",
+      "executes": "implementer",
+      "inputs": ["feature spec reference or small task scope", "shared invariants", "verification commands"],
+      "outputs": ["code, tests, docs, RED->GREEN evidence, and work-unit commits"],
+      "exit_criteria": ["all required checks green and independent verifier passed for named High-Risk items"],
+      "model_profile": {
+        "role": "implementer",
+        "compute": "capable",
+        "fresh_context": false
+      },
+      "token_budget": {
+        "franja": "codigo-y-contexto",
+        "fraction": 0.3
+      },
+      "allowed_tools": ["read", "write", "edit", "grep", "glob", "bash.safe"],
+      "memory_policy": "ninguna"
+    },
+    {
+      "id": "close",
+      "heading": "Close",
+      "executes": "orquestador",
+      "inputs": ["verified task results", "evidence receipts", "Risk lines"],
+      "outputs": ["final verified report and Engram session summary"],
+      "exit_criteria": ["no runnable authorized step remains and all outcomes are reported with observable proof"],
+      "model_profile": {
+        "role": "orquestador",
+        "compute": "session",
+        "fresh_context": false
+      },
+      "token_budget": {
+        "franja": "memoria",
+        "fraction": 0.15
+      },
+      "allowed_tools": ["read", "bash.safe"],
+      "memory_policy": "persistir-cierre"
+    }
+  ]
+}

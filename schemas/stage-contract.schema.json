@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dreamcoder.dev/schemas/stage-contract.schema.json",
-  "title": "Stage Contract",
-  "description": "Contrato machine-readable de las etapas de un workflow Dreamcoder (direct, mini-sdd, full-sdd). Cada etapa declara entradas, salidas, criterios de salida, perfil de cómputo, presupuesto de contexto (franjas de policy/AGENTS.md §7), herramientas permitidas y política de memoria. Validado estructuralmente por scripts/verify-contracts.ts (validador propio sin dependencias) y por cualquier validador JSON Schema externo.",
+  "title": "ODD Stage Contract",
+  "description": "Machine-readable contract for Organic Driven Development (ODD) workflow stages in dreamcoder-dsh. Each stage declares inputs, outputs, exit criteria, compute profile, context budget band (policy/AGENTS.md §7), allowed tools, and memory policy. Structurally validated by scripts/verify-contracts.ts and any external JSON Schema validator.",
   "type": "object",
   "required": ["$schema", "workflow", "risk", "doc", "context_budget_ref", "stages"],
   "additionalProperties": false,
@@ -10,20 +10,20 @@
     "$schema": { "type": "string" },
     "workflow": {
       "type": "string",
-      "enum": ["direct", "mini-sdd", "full-sdd"]
+      "enum": ["odd"]
     },
     "risk": {
-      "description": "Niveles de riesgo P0–P3 que este workflow atiende.",
+      "description": "ODD task size and risk tiers covered by this workflow.",
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] }
+      "items": { "type": "string", "enum": ["small", "large", "high-risk"] }
     },
     "doc": {
-      "description": "Documento humano autoritativo del workflow (ruta relativa a contracts/). El verificador cruza etapas del contrato contra encabezados reales del documento.",
+      "description": "Authoritative human workflow document (path relative to contracts/). The verifier cross-checks contract stages against real document headings.",
       "type": "string"
     },
     "context_budget_ref": {
-      "description": "Referencia normativa del presupuesto de contexto (sección de policy/AGENTS.md).",
+      "description": "Normative reference to context budget governance (section of policy/AGENTS.md).",
       "type": "string",
       "const": "policy/AGENTS.md#7-gobernanza-de-contexto"
     },
@@ -51,17 +51,17 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "description": "Identificador kebab-case de la etapa.",
+          "description": "Kebab-case stage identifier.",
           "type": "string",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
         },
         "heading": {
-          "description": "Encabezado literal que esta etapa ocupa en el documento del workflow; el verificador lo busca en el doc para detectar deriva contrato↔documento.",
+          "description": "Literal heading text for this stage in the workflow doc; verifier cross-checks to prevent contract-doc drift.",
           "type": "string",
           "minLength": 3
         },
         "executes": {
-          "description": "Rol que ejecuta la etapa (preset de agents/, u 'orquestador'/'humano').",
+          "description": "Role executing the stage (agent preset or orchestrator/human).",
           "type": "string",
           "minLength": 3
         },
@@ -75,7 +75,7 @@
           "properties": {
             "role": { "type": "string", "minLength": 3 },
             "compute": {
-              "description": "Perfil de cómputo según skill model-router: capable (arquitectura/implementación P2–P3), fast (exploración/investigación), fresh-reviewer (revisión con contexto fresco), session (la sesión en curso).",
+              "description": "Compute profile per model-router skill: capable, fast, fresh-reviewer, or session.",
               "type": "string",
               "enum": ["capable", "fast", "fresh-reviewer", "session"]
             },
@@ -88,7 +88,7 @@
           "additionalProperties": false,
           "properties": {
             "franja": {
-              "description": "Franja dominante del presupuesto §7 que consume la etapa.",
+              "description": "Dominant §7 budget band consumed by this stage.",
               "type": "string",
               "enum": [
                 "identidad+reglas",
@@ -100,7 +100,7 @@
               ]
             },
             "fraction": {
-              "description": "Techo de la fracción del presupuesto total de misión que puede consumir la etapa (0<f<=1).",
+              "description": "Ceiling fraction of total mission context budget (0 < f <= 1).",
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 1
@@ -108,13 +108,13 @@
           }
         },
         "allowed_tools": {
-          "description": "Superficie de tools permitida en la etapa; 'bash.safe' implica máximo permiso P2 EXECUTE-SAFE.",
+          "description": "Allowed tool surface for this stage; 'bash.safe' implies max P2 EXECUTE-SAFE permission.",
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "minLength": 2 }
         },
         "memory_policy": {
-          "description": "orquestador-recupera: solo el orquestador lee/escribe memoria; persistir-cierre: además persiste decisiones al cerrar; ninguna: etapa sin acceso a memoria.",
+          "description": "orquestador-recupera: orchestrator-only memory access; persistir-cierre: persists decisions and session summary at close; ninguna: no memory access.",
           "type": "string",
           "enum": ["orquestador-recupera", "persistir-cierre", "ninguna"]
         }

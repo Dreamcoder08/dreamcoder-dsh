@@ -1,6 +1,6 @@
-// Characterization tests for scripts/verify-contracts.ts — the stage-contract
+// Characterization tests for scripts/verify-contracts.ts — the ODD stage-contract
 // verifier. Each case runs the real CLI against a fixture contracts dir so the
-// repo's own contracts are exercised exactly like third-party ones would be.
+// repo's own ODD contract is exercised exactly like third-party ones would be.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { after, describe, test } from 'node:test'
@@ -20,7 +20,6 @@ const newDir = (): string => {
   tempDirs.push(dir)
   return dir
 }
-// Higiene: ninguna fixture sobrevive a la suite (el TMPDIR queda limpio).
 after(() => {
   for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
 })
@@ -28,22 +27,19 @@ after(() => {
 const run = (contractsDir: string) =>
   spawnSync(RUNNER, [SCRIPT, '--contracts-dir', contractsDir], { encoding: 'utf8' })
 
-/** Copia el contrato real y le aplica una mutación JSON puntual. */
 const mutatedContract = (dir: string, mutate: (c: Record<string, unknown>) => void): string => {
-  const raw = JSON.parse(readFileSync(join(REPO_CONTRACTS, 'mini-sdd.json'), 'utf8')) as Record<string, unknown>
+  const raw = JSON.parse(readFileSync(join(REPO_CONTRACTS, 'odd.json'), 'utf8')) as Record<string, unknown>
   mutate(raw)
-  writeFileSync(join(dir, 'mini-sdd.json'), JSON.stringify(raw))
+  writeFileSync(join(dir, 'odd.json'), JSON.stringify(raw))
   return dir
 }
 
-describe('verify-contracts.ts', () => {
-  test('the repo’s own contracts pass form and doc cross-checks', () => {
+describe('verify-contracts.ts (ODD)', () => {
+  test('the repo ODD contract passes form and doc cross-checks', () => {
     const r = run(REPO_CONTRACTS)
     assert.equal(r.status, 0, r.stderr)
-    assert.match(r.stdout, /3 contrato/)
-    for (const wf of ['direct', 'full-sdd', 'mini-sdd']) {
-      assert.match(r.stdout, new RegExp(`✔ ${wf}\\.json`))
-    }
+    assert.match(r.stdout, /1 contrato/)
+    assert.match(r.stdout, /✔ odd\.json — odd \(7 etapas/)
   })
 
   test('empty contracts dir fails loudly (exit 1)', () => {
@@ -61,29 +57,32 @@ describe('verify-contracts.ts', () => {
     assert.match(r.stderr, /JSON ilegible/)
   })
 
+  test('legacy SDD workflow name is rejected under full ODD', () => {
+    const dir = newDir()
+    mutatedContract(dir, (c) => {
+      c['workflow'] = 'mini-sdd'
+    })
+    const r = run(dir)
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /workflow desconocido 'mini-sdd'/)
+  })
+
   test('missing required field fails with a named error', () => {
     const dir = newDir()
     mutatedContract(dir, (c) => {
       const stages = c['stages'] as Array<Record<string, unknown>>
-      const stage0 = stages[0]!
-      delete stage0['exit_criteria']
+      delete stages[0]!['exit_criteria']
     })
     const r = run(dir)
     assert.equal(r.status, 1)
     assert.match(r.stderr, /falta campo obligatorio 'exit_criteria'/)
   })
 
-  /**
-   * Fixture con el layout real contracts/ + workflows/: los tests que ejercitan
-   * el cruce contrato↔documento necesitan el doc resoluble en ../workflows/.
-   */
   const fixtureWithDocs = (): string => {
     const root = newDir()
     mkdirSync(join(root, 'contracts'), { recursive: true })
     mkdirSync(join(root, 'workflows'), { recursive: true })
-    for (const wf of ['direct.md', 'mini-sdd.md', 'full-sdd.md']) {
-      writeFileSync(join(root, 'workflows', wf), readFileSync(join(REPO_ROOT, 'workflows', wf)))
-    }
+    writeFileSync(join(root, 'workflows', 'odd.md'), readFileSync(join(REPO_ROOT, 'workflows', 'odd.md')))
     return root
   }
 
@@ -91,8 +90,7 @@ describe('verify-contracts.ts', () => {
     const root = fixtureWithDocs()
     mutatedContract(join(root, 'contracts'), (c) => {
       const stages = c['stages'] as Array<Record<string, unknown>>
-      const stage0 = stages[0]!
-      stage0['heading'] = 'Etapa Inexistente'
+      stages[0]!['heading'] = 'Nonexistent Stage'
     })
     const r = run(join(root, 'contracts'))
     assert.equal(r.status, 1)
@@ -101,15 +99,11 @@ describe('verify-contracts.ts', () => {
 
   test('extra stage heading in the doc without a contract entry fails alignment', () => {
     const root = fixtureWithDocs()
-    // Contrato válido pero con UNA etapa menos de las que el doc declara.
-    const raw = JSON.parse(readFileSync(join(REPO_CONTRACTS, 'mini-sdd.json'), 'utf8')) as Record<string, unknown>
+    const raw = JSON.parse(readFileSync(join(REPO_CONTRACTS, 'odd.json'), 'utf8')) as Record<string, unknown>
     const stages = raw['stages'] as unknown[]
     raw['stages'] = stages.slice(0, stages.length - 1)
-    writeFileSync(join(root, 'contracts', 'mini-sdd.json'), JSON.stringify(raw))
-    // El doc del contrato apunta al repo; copiamos la referencia tal cual.
-    const r = spawnSync(RUNNER, [SCRIPT, '--contracts-dir', join(root, 'contracts')], {
-      encoding: 'utf8',
-    })
+    writeFileSync(join(root, 'contracts', 'odd.json'), JSON.stringify(raw))
+    const r = run(join(root, 'contracts'))
     assert.equal(r.status, 1)
     assert.match(r.stderr, /desalineación contrato↔documento/)
   })
@@ -118,8 +112,7 @@ describe('verify-contracts.ts', () => {
     const dir = newDir()
     mutatedContract(dir, (c) => {
       const stages = c['stages'] as Array<Record<string, unknown>>
-      const stage0 = stages[0]!
-      ;(stage0['token_budget'] as Record<string, unknown>)['fraction'] = 1.5
+      ;(stages[0]!['token_budget'] as Record<string, unknown>)['fraction'] = 1.5
     })
     const r = run(dir)
     assert.equal(r.status, 1)
@@ -130,8 +123,7 @@ describe('verify-contracts.ts', () => {
     const dir = newDir()
     mutatedContract(dir, (c) => {
       const stages = c['stages'] as Array<Record<string, unknown>>
-      const stage0 = stages[0]!
-      stage0['memory_policy'] = 'todos-escriben'
+      stages[0]!['memory_policy'] = 'todos-escriben'
     })
     const r = run(dir)
     assert.equal(r.status, 1)
@@ -140,26 +132,18 @@ describe('verify-contracts.ts', () => {
 
   test('schema file must exist and parse as JSON', () => {
     const dir = newDir()
-    mkdirSync(dir, { recursive: true })
-    writeFileSync(
-      join(dir, 'direct.json'),
-      readFileSync(join(REPO_CONTRACTS, 'direct.json'), 'utf8'),
-    )
+    writeFileSync(join(dir, 'odd.json'), readFileSync(join(REPO_CONTRACTS, 'odd.json'), 'utf8'))
     const badSchema = join(newDir(), 'nope.json')
-    const r = spawnSync(RUNNER, [SCRIPT, '--contracts-dir', dir, '--schema', badSchema], {
-      encoding: 'utf8',
-    })
+    const r = spawnSync(RUNNER, [SCRIPT, '--contracts-dir', dir, '--schema', badSchema], { encoding: 'utf8' })
     assert.equal(r.status, 1)
     assert.match(r.stderr, /schema ilegible/)
-    assert.ok(!REPO_SCHEMA.includes('nope')) // sanity: schema real intacto
+    assert.ok(!REPO_SCHEMA.includes('nope'))
   })
-
-  // ── Caracterización de los caminos corregidos tras la review 4R ──
 
   test('an unknown key is rejected (additionalProperties: false enforced)', () => {
     const dir = newDir()
     mutatedContract(dir, (c) => {
-      ;(c as Record<string, unknown>)['stagges_typo'] = true
+      c['stagges_typo'] = true
     })
     const r = run(dir)
     assert.equal(r.status, 1)
@@ -169,12 +153,10 @@ describe('verify-contracts.ts', () => {
   test('a broken FIRST file does not hide the cross-check of later valid files', () => {
     const root = fixtureWithDocs()
     const contractsDir = join(root, 'contracts')
-    // Primer archivo: JSON ilegible. Segundo: heading inexistente — su error
-    // DEBE aparecer aunque el primero ya haya fallado.
     writeFileSync(join(contractsDir, 'aaa-broken.json'), '{ no json')
     mutatedContract(contractsDir, (c) => {
       const stages = c['stages'] as Array<Record<string, unknown>>
-      stages[0]!['heading'] = 'Etapa Inexistente'
+      stages[0]!['heading'] = 'Nonexistent Stage'
     })
     const r = run(contractsDir)
     assert.equal(r.status, 1)
@@ -184,18 +166,15 @@ describe('verify-contracts.ts', () => {
 
   test('duplicated stage headings in a doc are an ambiguous mapping (rejected)', () => {
     const root = fixtureWithDocs()
-    const docPath = join(root, 'workflows', 'mini-sdd.md')
-    const body = readFileSync(docPath, 'utf8').replace(
-      /^## \d+\. (.+)$/gm,
-      (m, t: string) => `## 1. ${t.trim()}`,
-    )
-    writeFileSync(docPath, body) // todos los headings idénticos
+    const docPath = join(root, 'workflows', 'odd.md')
+    const body = readFileSync(docPath, 'utf8').replace(/^## \d+\. (.+)$/gm, '## 1. Authorize')
+    writeFileSync(docPath, body)
     const contractsDir = join(root, 'contracts')
-    const raw = JSON.parse(readFileSync(join(REPO_CONTRACTS, 'mini-sdd.json'), 'utf8')) as Record<string, unknown>
+    const raw = JSON.parse(readFileSync(join(REPO_CONTRACTS, 'odd.json'), 'utf8')) as Record<string, unknown>
     const stages = raw['stages'] as Array<Record<string, unknown>>
-    for (const st of stages.slice(0, 2)) st['heading'] = 'Propuesta breve'
+    for (const st of stages.slice(0, 2)) st['heading'] = 'Authorize'
     raw['stages'] = stages.slice(0, 2)
-    writeFileSync(join(contractsDir, 'mini-sdd.json'), JSON.stringify(raw))
+    writeFileSync(join(contractsDir, 'odd.json'), JSON.stringify(raw))
     const r = run(contractsDir)
     assert.equal(r.status, 1)
     assert.match(r.stderr, /encabezados de etapa duplicados|heading duplicado/)
@@ -218,9 +197,7 @@ describe('verify-contracts.ts', () => {
   })
 
   test('nonexistent --contracts-dir gets a named error, not a raw ENOENT stack', () => {
-    const r = spawnSync(RUNNER, [SCRIPT, '--contracts-dir', join(newDir(), 'no-existe')], {
-      encoding: 'utf8',
-    })
+    const r = spawnSync(RUNNER, [SCRIPT, '--contracts-dir', join(newDir(), 'no-existe')], { encoding: 'utf8' })
     assert.equal(r.status, 1)
     assert.match(r.stderr, /directorio de contratos ilegible/)
   })
@@ -228,11 +205,11 @@ describe('verify-contracts.ts', () => {
   test('the same workflow declared by two contracts is rejected', () => {
     const root = fixtureWithDocs()
     const contractsDir = join(root, 'contracts')
-    const mini = readFileSync(join(REPO_CONTRACTS, 'mini-sdd.json'), 'utf8')
-    writeFileSync(join(contractsDir, 'mini-sdd.json'), mini)
-    writeFileSync(join(contractsDir, 'mini-sdd-copy.json'), mini)
+    const odd = readFileSync(join(REPO_CONTRACTS, 'odd.json'), 'utf8')
+    writeFileSync(join(contractsDir, 'odd.json'), odd)
+    writeFileSync(join(contractsDir, 'odd-copy.json'), odd)
     const r = run(contractsDir)
     assert.equal(r.status, 1)
-    assert.match(r.stderr, /ya declara el workflow 'mini-sdd'/)
+    assert.match(r.stderr, /ya declara el workflow 'odd'/)
   })
 })
