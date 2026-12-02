@@ -97,7 +97,8 @@ for (const dir of [
   'scripts/dream-doctor.sh',
   // Gates mecánicos y observabilidad (misión "10/10"):
   'scripts/security-gate.ts',
-  'scripts/sdd-gate.ts',
+  'scripts/odd-gate.ts',
+  'scripts/odd-tasks.ts',
   'scripts/skill-router.ts',
   'scripts/update-guard.ts',
 ]) {

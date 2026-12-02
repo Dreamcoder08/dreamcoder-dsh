@@ -112,18 +112,18 @@ describe('evidence-ledger.ts', () => {
     assert.match(r.stderr, /--mission es obligatorio/)
   })
 
-  describe('--sdd gate integration', () => {
+  describe('--odd gate integration', () => {
     const runGate = (cwd: string, args: string[]) =>
-      spawnSync(RUNNER, [join(import.meta.dirname, 'sdd-gate.ts'), ...args], { cwd, encoding: 'utf8' })
+      spawnSync(RUNNER, [join(import.meta.dirname, 'odd-gate.ts'), ...args], { cwd, encoding: 'utf8' })
 
-    test('an incomplete SDD denies the receipt even with green checks', () => {
+    test('an incomplete ODD mission denies the receipt even with green checks', () => {
       const { dir, baseSha } = initRepo()
-      assert.equal(runGate(dir, ['start', '--workflow', 'direct', '--mission', 'm1']).status, 0)
+      assert.equal(runGate(dir, ['start', '--mission', 'm1']).status, 0)
       const r = runLedger(dir, [
-        '--mission', 'sdd-incomplete',
+        '--mission', 'odd-incomplete',
         '--base', baseSha,
         '--expected', '0',
-        '--sdd', 'm1',
+        '--odd', 'm1',
         '--check', 'ok', '--', RUNNER, '-e', 'process.exit(0)',
       ])
       assert.equal(r.status, 1)
@@ -131,10 +131,18 @@ describe('evidence-ledger.ts', () => {
       assert.match(body, /verdict: FAIL/)
     })
 
-    test('a completed SDD yields PASS and records the workflow in the receipt', () => {
+    test('a completed ODD mission yields PASS and records the workflow in the receipt', () => {
       const { dir, baseSha } = initRepo()
-      runGate(dir, ['start', '--workflow', 'direct', '--mission', 'm2'])
-      for (const stage of ['understand', 'change', 'verify', 'summarize']) {
+      runGate(dir, ['start', '--mission', 'm2'])
+      for (const stage of [
+        'authorize',
+        'explore',
+        'resolve-uncertainty',
+        'classify',
+        'track',
+        'implement',
+        'close',
+      ]) {
         assert.equal(
           runGate(dir, ['advance', '--mission', 'm2', '--stage', stage, '--note', `ok ${stage}`]).status,
           0,
@@ -142,15 +150,15 @@ describe('evidence-ledger.ts', () => {
         )
       }
       const r = runLedger(dir, [
-        '--mission', 'sdd-complete',
+        '--mission', 'odd-complete',
         '--base', baseSha,
         '--expected', '0',
-        '--sdd', 'm2',
+        '--odd', 'm2',
         '--check', 'ok', '--', RUNNER, '-e', 'process.exit(0)',
       ])
       assert.equal(r.status, 0, r.stderr)
       const body = readFileSync(join(dir, '.evidence', evidenceFiles(dir)[0] as string), 'utf8')
-      assert.match(body, /workflow: direct/)
+      assert.match(body, /workflow: odd/)
       assert.match(body, /complete: true/)
     })
   })

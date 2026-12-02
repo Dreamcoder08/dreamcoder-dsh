@@ -12,7 +12,7 @@
 //     --mission feat-auth-refresh \
 //     --base 82ac31 \
 //     [--expected 9] \
-//     [--sdd feat-auth-refresh] \
+//     [--odd feat-auth-refresh] \
 //     --check "unit tests" -- "pnpm test" \
 //     [--check "lint" -- "pnpm lint"] ...
 //
@@ -47,7 +47,7 @@ interface CliOptions {
   base: string
   candidate?: string
   expected?: number
-  sdd?: string
+  odd?: string
   checks: CheckSpec[]
 }
 
@@ -57,7 +57,7 @@ interface PartialCliOptions {
   base?: string
   candidate?: string
   expected?: number
-  sdd?: string
+  odd?: string
   checks: CheckSpec[]
 }
 
@@ -80,14 +80,14 @@ function parseArgs(argv: readonly string[]): CliOptions {
   const isOptionBoundary = (token: string | undefined): boolean =>
     token === undefined || token === '--check' ||
     token === '--mission' || token === '--base' ||
-    token === '--candidate' || token === '--expected' || token === '--sdd'
+    token === '--candidate' || token === '--expected' || token === '--odd'
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--mission') out.mission = argv[++i] as string
     else if (a === '--base') out.base = argv[++i] as string
     else if (a === '--candidate') out.candidate = argv[++i] as string
     else if (a === '--expected') out.expected = Number(argv[++i])
-    else if (a === '--sdd') out.sdd = argv[++i] as string
+    else if (a === '--odd') out.odd = argv[++i] as string
     else if (a === '--check') {
       const label = argv[++i] as string
       if (argv[++i] !== '--') throw new Error('--check requiere "-- <comando>"')
@@ -134,24 +134,32 @@ const runCheck = (c: CheckSpec): CheckResult => {
 }
 const checks = opts.checks.map(runCheck)
 
-// Gate SDD opcional (--sdd <misión>): el recibo solo puede ser PASS si el
-// estado de sdd-gate.ts muestra todas las etapas del contrato completadas.
-interface SddStateFile {
+// Gate ODD opcional (--odd <misión>): el recibo solo puede ser PASS si el
+// estado de odd-gate.ts muestra todas las etapas del contrato completadas.
+interface OddStateFile {
   mission: string
   workflow: string
+  size?: string
+  risk?: string
   contractStages: string[]
   stages: { id: string; completedAt: string; note: string }[]
 }
-let sddVerdict: { mission: string; workflow: string; complete: boolean; missing: string[] } | null = null
-if (opts.sdd !== undefined) {
-  const p = join(process.cwd(), '.evidence', `sdd-${opts.sdd}.json`)
+let oddVerdict: { mission: string; workflow: string; risk: string; complete: boolean; missing: string[] } | null = null
+if (opts.odd !== undefined) {
+  const p = join(process.cwd(), '.evidence', `odd-${opts.odd}.json`)
   if (!existsSync(p)) {
-    console.error(`✘ --sdd '${opts.sdd}': no existe .evidence/sdd-${opts.sdd}.json (¿corriste sdd-gate start?)`)
+    console.error(`✘ --odd '${opts.odd}': no existe .evidence/odd-${opts.odd}.json (¿corriste odd-gate start?)`)
     process.exit(1)
   }
-  const state = JSON.parse(readFileSync(p, 'utf8')) as SddStateFile
+  const state = JSON.parse(readFileSync(p, 'utf8')) as OddStateFile
   const missing = state.contractStages.filter((id) => !state.stages.some((s) => s.id === id))
-  sddVerdict = { mission: state.mission, workflow: state.workflow, complete: missing.length === 0, missing }
+  oddVerdict = {
+    mission: state.mission,
+    workflow: state.workflow,
+    risk: state.risk ?? 'none',
+    complete: missing.length === 0,
+    missing,
+  }
 }
 
 const scopeMatch: boolean | null = opts.expected === undefined ? null : changedFiles.length === opts.expected
@@ -162,7 +170,7 @@ const receipt: {
   repository: string
   git: Record<string, unknown>
   verification: { label: string; command: string; exitCode: number; passed: boolean }[]
-  sdd?: Record<string, unknown>
+  odd?: Record<string, unknown>
 } = {
   mission: opts.mission,
   recordedAt: new Date().toISOString(),
@@ -180,18 +188,19 @@ const receipt: {
   },
   verification: checks.map((c) => ({ label: c.label, command: c.command, exitCode: c.exitCode, passed: c.passed })),
 }
-if (sddVerdict !== null) {
-  receipt.sdd = {
-    mission: sddVerdict.mission,
-    workflow: sddVerdict.workflow,
-    complete: sddVerdict.complete,
-    missingStages: sddVerdict.missing,
+if (oddVerdict !== null) {
+  receipt.odd = {
+    mission: oddVerdict.mission,
+    workflow: oddVerdict.workflow,
+    risk: oddVerdict.risk,
+    complete: oddVerdict.complete,
+    missingStages: oddVerdict.missing,
   }
 }
 
 const allChecksPass = checks.length > 0 && checks.every((c) => c.passed)
-const sddOk = sddVerdict === null || sddVerdict.complete
-const verdict: 'PASS' | 'FAIL' = ancestorOk && allChecksPass && sddOk && scopeMatch !== false ? 'PASS' : 'FAIL'
+const oddOk = oddVerdict === null || oddVerdict.complete
+const verdict: 'PASS' | 'FAIL' = ancestorOk && allChecksPass && oddOk && scopeMatch !== false ? 'PASS' : 'FAIL'
 
 const dir = join(process.cwd(), '.evidence')
 mkdirSync(dir, { recursive: true })
