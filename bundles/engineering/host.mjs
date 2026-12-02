@@ -52,6 +52,40 @@ const DOCTOR = {
   },
 }
 
+const PERMISSION_MODES = ['normal', 'auto', 'yolo', 'super-yolo']
+
+/** Pure handler logic for `/dream-mode [normal|auto|yolo|super-yolo]`. */
+export function resolveModeCommandArgs(rawArgs) {
+  const token = typeof rawArgs === 'string' ? rawArgs.trim().split(/\s+/).filter(Boolean)[0] : undefined
+  if (!token) return { ok: true, action: 'get' }
+  if (!PERMISSION_MODES.includes(token)) {
+    return {
+      ok: false,
+      error: `Invalid mode '${token}'. Valid modes: ${PERMISSION_MODES.join(' | ')}`,
+    }
+  }
+  return { ok: true, action: 'set', mode: token }
+}
+
+const MODE = {
+  name: 'dream-mode',
+  description:
+    'Consulta o cambia el modo de permisos ODD (normal | auto | yolo | super-yolo). Los hard blocks P5 y rutas sensibles siguen inmutables.',
+  async handler(invocation) {
+    const raw = invocation?.args ?? invocation?.text ?? ''
+    const parsed = resolveModeCommandArgs(raw)
+    if (!parsed.ok) return { kind: 'error', text: parsed.error }
+    const cliArgs =
+      parsed.action === 'get'
+        ? [process.execPath, join(REPO_ROOT, 'scripts', 'security-gate.ts'), 'mode', 'get']
+        : [process.execPath, join(REPO_ROOT, 'scripts', 'security-gate.ts'), 'mode', 'set', parsed.mode]
+    const r = runScript(cliArgs, 15000)
+    return r.ok
+      ? { kind: 'success', text: r.text }
+      : { kind: 'error', text: r.text || 'dream-mode falló sin salida' }
+  },
+}
+
 const STATUS = {
   name: 'dream-status',
   description: 'Métricas del proceso de ingeniería del workspace actual.',
@@ -244,6 +278,7 @@ export function apply(ctx) {
       const disposers = [
         commands.register(DOCTOR),
         commands.register(STATUS),
+        commands.register(MODE),
         commands.register(PRESETS),
         commands.register(TOOLS),
       ]

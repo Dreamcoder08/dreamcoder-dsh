@@ -2,13 +2,16 @@
 // Se ejecuta con `node --test scripts/security-gate.test.ts` (type-stripping nativo).
 
 import { spawnSync } from 'node:child_process'
-import { strictEqual } from 'node:assert'
+import { match, strictEqual } from 'node:assert'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import { join } from 'node:path'
 
 const script = join(import.meta.dirname, 'security-gate.ts')
-const run = (args: string[], env: Record<string, string> = {}) =>
+const run = (args: string[], env: Record<string, string> = {}, cwd?: string) =>
   spawnSync(process.execPath, [script, ...args], {
+    cwd,
     encoding: 'utf8',
     env: { ...process.env, ...env },
   })
@@ -122,4 +125,50 @@ test('command: grep --recursive sigue pasando (no FP)', () => {
 test('uso inválido → exit 2', () => {
   const r = run([])
   strictEqual(r.status, 2)
+})
+
+test('gentle-shell permission modes: hard blocks remain immutable even in super-yolo', () => {
+  const hardBlocked = [
+    ['rm', '-rf', '/'],
+    ['git', 'push', '--force', 'origin', 'main'],
+    ['cat', './.env'],
+    ['cat', '/home/user/.ssh/id_rsa'],
+  ]
+  for (const cmd of hardBlocked) {
+    const r = run(['command', '--mode', 'super-yolo', '--', ...cmd])
+    strictEqual(r.status, 1, `expected hard block in super-yolo for: ${cmd.join(' ')}`)
+    match(r.stderr, /hard-block inmutable/)
+  }
+})
+
+test('gentle-shell permission modes: P4 prompts in normal/yolo and allows in super-yolo', () => {
+  const rNormal = run(['classify', '--mode', 'normal', '--', 'git', 'push', 'origin', 'feat/x'])
+  strictEqual(rNormal.status, 0)
+  match(rNormal.stdout, /decisión: prompt/)
+
+  const rYolo = run(['classify', '--mode', 'yolo', '--', 'git', 'push', 'origin', 'feat/x'])
+  strictEqual(rYolo.status, 0)
+  match(rYolo.stdout, /decisión: prompt/)
+
+  const rSuper = run(['classify', '--mode', 'super-yolo', '--', 'git', 'push', 'origin', 'feat/x'])
+  strictEqual(rSuper.status, 0)
+  match(rSuper.stdout, /decisión: allow/)
+})
+
+test('mode get/set persists valid permission modes and rejects invalid ones', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sec-mode-'))
+  try {
+    const rBad = run(['mode', 'set', 'godmode'], {}, dir)
+    strictEqual(rBad.status, 2)
+
+    const rSet = run(['mode', 'set', 'yolo'], {}, dir)
+    strictEqual(rSet.status, 0, rSet.stderr)
+    match(rSet.stdout, /yolo/)
+
+    const rGet = run(['mode', 'get'], {}, dir)
+    strictEqual(rGet.status, 0)
+    strictEqual(rGet.stdout.trim(), 'yolo')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
