@@ -2,10 +2,11 @@
 
 ← [Volver al README](../README.md)
 
-Las siete skills del bundle engineering son **contratos LLM-first**: cada una
+Las nueve skills del bundle engineering son **contratos LLM-first**: cada una
 declara un trigger de activación y desarrolla reglas duras, puertas de decisión
 y un contrato de salida verificable. No son tutoriales: son instrucciones que
 un agente carga solo cuando la fase actual las necesita (`policy/AGENTS.md` §10).
+El índice body-free se genera con `scripts/skill-registry.ts` en `.atl/skill-registry.md`.
 
 Viven en `bundles/engineering/skills/<nombre>/SKILL.md`; el frontmatter declara
 `name`, `description` (donde vive el trigger), licencia Apache-2.0 y
@@ -41,43 +42,37 @@ que un `#` que sea comentario de shell no cuenta como título.
 
 | Skill | Trigger (frontmatter) | Garantía central | Script compañero |
 |---|---|---|---|
-| `workflow-router` | clasificar, riesgo, workflow, P0, P1, P2, P3, router | Riesgo clasificado antes de actuar; workflow mínimo seguro | — |
+| `workflow-router` | odd, clasificar, riesgo, workflow, small, large, high-risk, router | Enruta toda tarea por el protocolo ODD de 7 pasos y lista High-Risk 1–6 | `scripts/odd-gate.ts` |
 | `tdd-evidence` | TDD estricto, RED/GREEN, test primero, triangulación | Cada fase con evidencia observada, no relatada | `scripts/red-green.ts` |
 | `review-4r` | revisión de código, code review, dual review, cuatro lentes | Hallazgos con evidencia; jamás aprobar por cortesía | — |
-| `evidence-ledger` | receipt, evidencia, ledger, cierre de misión, aceptación de cambio | Recibo YAML derivado de Git; sin recibo no hay misión P≥1 | `scripts/evidence-ledger.ts` |
-| `memory-gate` | memoria, engram, recordar, persistir decisión, lección, gate | Memoria como decisión explícita del orquestador | — |
+| `judgment-day` | judgment day, dual review, adversarial review, blind review, juzgar | Revisión adversarial ciega dual (máx. 2 rondas acotadas) en cambios High-Risk | — |
+| `evidence-ledger` | receipt, evidencia, ledger, cierre de misión, aceptación de cambio | Recibo YAML derivado de Git con gate `--odd` | `scripts/evidence-ledger.ts` |
+| `memory-gate` | memory, engram, recall, mem_save, mem_current_project, mem_review | Protocolo completo Engram v1.20+ solo desde el orquestador | — |
 | `model-router` | modelo, routing, provider, effort, coste, capacidad, qué modelo | Routing explícito por rol y riesgo, registrado | — |
+| `work-unit-commits` | commit, commits, slice, work unit, chained PR, conventional commit | Commits revisables (~400 líneas) con aislamiento de unidades High-Risk | `scripts/odd-tasks.ts` |
 | `autonomous-mission` | misión autónoma, goal, continuation, larga duración, overnight, bounded | Autonomía con radio acotado y evidencia por round | — |
 
 ---
 
 ## workflow-router
 
-**Trigger:** clasificar, riesgo, workflow, P0, P1, P2, P3, router.
+**Trigger:** odd, clasificar, riesgo, workflow, small, large, high-risk, router.
 
-**Qué garantiza:** toda tarea se clasifica por riesgo P0–P3 *antes* de tocar
-código, y la clase determina el workflow —nunca al revés—. Elige siempre el
-workflow MÍNIMO seguro: subir de nivel cuesta tiempo, bajar cuesta defectos.
+**Qué garantiza:** toda tarea entra al protocolo **Organic Driven Development (ODD)** de 7 pasos (`Authorize → Explore → Resolve uncertainty → Classify → Track → Implement → Close`) y se dimensiona con el test Small de 3 criterios y la lista High-Risk de 6 ítems —nunca por cantidad de archivos—.
 
-**Contrato de activación:** cargar cuando llega una tarea nueva sin clasificar
-y hay que decidir cómo ejecutarla. Los docs de soporte viajan con la skill
-(`workflows/direct.md`, `workflows/mini-sdd.md`, `workflows/full-sdd.md`
-resueltos contra su directorio base, sincronizados con la fuente canónica en
-`workflows/` del repo); si un doc contradice la tabla o no existe, se manda el
-doc y se declara explícitamente en el resultado.
+**Contrato de activación:** cargar cuando llega una tarea nueva antes de proponer o mutar archivos. El documento autoritativo `workflows/odd.md` viaja como archivo de soporte de esta skill (sincronizado con `workflows/odd.md` raíz y contratado por `contracts/odd.json`).
 
-El mapeo clase → workflow:
+## work-unit-commits
 
-| Clase | Workflow | Alcance mínimo |
-|---|---|---|
-| P0 trivial | `direct` | Editar y entregar, sin ceremonia |
-| P1 scoped | `direct` + test obligatorio | Cambio local y su test juntos, RED/GREEN mínima |
-| P2 substantial | `mini-sdd` | Spec breve + diseño + lista de tareas |
-| P3 architectural | `full-sdd` | Ciclo SDD completo + revisión `review-4r` |
+**Trigger:** commit, commits, slice, work unit, chained PR, conventional commit, 400 lines.
 
-Puertas de decisión: ante duda entre dos clases contiguas se escala UN nivel,
-nunca dos; lo que parece P0 pero toca código de producción trata como P1 como
-mínimo; dinero, seguridad, datos de usuarios o irreversibilidad exigen P2
+**Qué garantiza:** agrupa implementación, tests y docs de cada unidad coherente en commits Conventional Commits (~400 líneas heurístico, sin atribución IA) aislando unidades High-Risk en commits dedicados.
+
+## judgment-day
+
+**Trigger:** judgment day, dual review, adversarial review, blind review, juzgar, high-risk verify.
+
+**Qué garantiza:** revisión adversarial ciega dual (Judge A + Judge B independientes con contexto fresco) para cambios High-Risk, con un máximo de dos rondas de corrección acotada.
 como piso; si el alcance crece a mitad de camino, se re-clasifica y se anuncia
 antes de continuar; un cambio aislado que los tests existentes ya vigilarían
 no sube de nivel sin evidencia nueva.
