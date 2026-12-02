@@ -219,7 +219,7 @@ checks directamente de Git; el exit code 0 equivale a receipt `PASS`.
 | `--base <sha>` | sí | SHA base del diff |
 | `--candidate <sha>` | no | SHA final; default `git rev-parse HEAD` |
 | `--expected <n>` | no | Gate de scope: archivos cambiados deben ser exactamente n |
-| `--sdd <misión>` | no | Gate SDD contra el estado de `scripts/sdd-gate.ts` |
+| `--odd <misión>` | no | Gate ODD contra el estado de `scripts/odd-gate.ts` |
 | `--check "<label>" -- "<comando>"` | repetible | Ejecuta y registra label, comando, exit code, passed |
 
 El veredicto `PASS` exige las cuatro condiciones juntas: la base es ancestro
@@ -239,8 +239,8 @@ puede verificarlo recalculándolo sin ese campo.
 **Modo de fallo:** falta un hecho (p. ej. sin salida de test observada) → no
 cierra el recibo hasta completar la evidencia; cambios fuera del scope →
 investigar antes de cerrar, revertir o justificar en `unexpected_changes`. Con
-`--sdd`, si el estado de `scripts/sdd-gate.ts` no existe aborta con exit 1
-(«¿corriste sdd-gate start?») y las etapas faltantes fuerzan FAIL vía
+`--odd`, si el estado de `scripts/odd-gate.ts` no existe aborta con exit 1
+(«¿corriste odd-gate start?») y las etapas faltantes fuerzan FAIL vía
 `missingStages`. Vía manual (solo si el script no aplica): YAML sin
 `receipt_sha256`, hash con `sha256sum`, línea añadida al final. Una misión P≥1
 que termina sin recibo se reporta como incumplimiento, no como éxito.
@@ -415,7 +415,7 @@ ilegible). Flags: `--sessions-dir`, `--session`, `--window`, `--warning`,
 `--critical`, `--evidence-dir`, `--json`. Cada evento queda en
 `.evidence/context-events.jsonl` con rotación a `context-events.1.jsonl`.
 
-`scripts/sdd-gate.ts` — gate runtime del pipeline SDD (`start`, `advance`,
+`scripts/odd-gate.ts` — gate runtime del protocolo ODD (`start`, `advance`,
 `status`, `verify`): registra cada transición en `.evidence/sdd-<misión>.json`
 validando que la etapa sea exactamente la siguiente del contrato; saltarse una
 etapa falla mecánicamente. Exit codes: `0` OK · `1` gate violado o misión

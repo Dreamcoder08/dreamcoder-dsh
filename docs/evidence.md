@@ -102,7 +102,7 @@ del cuerpo invalida el hash. Exit codes: `0` PASS; `1` FAIL, incluido el caso
 
 ## sdd-gate: el orden exigido
 
-[`scripts/sdd-gate.ts`](../scripts/sdd-gate.ts) hace que saltarse una etapa
+[`scripts/odd-gate.ts`](../scripts/odd-gate.ts) hace que saltarse una etapa
 del workflow elegido **falle mecánicamente**. Cada transición se registra en
 `.evidence/sdd-<mission>.json` validando que la etapa sea exactamente la
 siguiente esperada por el contrato declarado en `contracts/<workflow>.json`

@@ -20,18 +20,15 @@ const README = join(ROOT, 'README.md')
 const CHANGELOG = join(ROOT, 'CHANGELOG.md')
 const PKG = join(ROOT, 'package.json')
 
-/** Las diez etapas, en orden, tal como las declara `policy/AGENTS.md` §1. */
+/** Los siete pasos ODD, en orden, tal como los declara `policy/AGENTS.md` §1. */
 const CANONICAL = [
-  'Architect',
-  'Clarify',
-  'Classify risk',
-  'Select workflow',
-  'Retrieve context',
-  'Delegate',
+  'Authorize',
+  'Explore',
+  'Resolve uncertainty',
+  'Classify',
+  'Track',
   'Implement',
-  'Verify independently',
-  'Review',
-  'Publish evidence',
+  'Close',
 ]
 
 /**
@@ -57,33 +54,33 @@ function personaBlock(text: string): string {
   return out.join('\n')
 }
 
-describe('pipeline de diez etapas (afirmación ↔ artefacto)', () => {
+describe('protocolo ODD de siete pasos (afirmación ↔ artefacto)', () => {
   const block = personaBlock(readFileSync(PATCH, 'utf8'))
 
-  test('la persona enumera las diez etapas canónicas en orden', () => {
+  test('la persona enumera los siete pasos ODD canónicos en orden', () => {
     const found: Array<{ n: number; name: string }> = []
     for (const line of block.split('\n')) {
       const m = /^\s*(\d{1,2})\.\s+([^—]+?)\s+—/.exec(line)
       if (m?.[1] !== undefined && m[2] !== undefined) found.push({ n: Number(m[1]), name: m[2].trim() })
     }
-    assert.equal(found.length, CANONICAL.length, `la persona declara ${found.length} etapas, no ${CANONICAL.length}`)
+    assert.equal(found.length, CANONICAL.length, `la persona declara ${found.length} pasos, no ${CANONICAL.length}`)
     assert.deepEqual(
       found.map((f) => f.name),
       CANONICAL,
-      'las etapas del artefacto no coinciden con la lista canónica',
+      'los pasos ODD del artefacto no coinciden con la lista canónica',
     )
     assert.deepEqual(
       found.map((f) => f.n),
       CANONICAL.map((_, i) => i + 1),
-      'la numeración de las etapas no es 1..10',
+      'la numeración de los pasos ODD no es 1..7',
     )
   })
 
-  test('el README nombra cada etapa y las cuenta como diez', () => {
+  test('el README nombra cada paso ODD y los cuenta como siete', () => {
     const readme = readFileSync(README, 'utf8')
-    assert.match(readme, /diez etapas/, 'el README ya no afirma el pipeline de diez etapas')
+    assert.match(readme, /siete pasos|7 pasos/i, 'el README ya no afirma el protocolo ODD de siete pasos')
     const missing = CANONICAL.filter((stage) => !readme.includes(stage))
-    assert.deepEqual(missing, [], `etapas del artefacto ausentes del README: ${missing.join(', ')}`)
+    assert.deepEqual(missing, [], `pasos ODD del artefacto ausentes del README: ${missing.join(', ')}`)
   })
 })
 
