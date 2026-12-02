@@ -180,8 +180,11 @@ else
   ok "DSH_PERMISSION_MODE=$MODE (sandbox y approval activos por defecto)"
 fi
 
-echo "── 11. Gates SDD y presupuesto de skills"
-[ -f "$REPO_ROOT/scripts/sdd-gate.ts" ] && ok "sdd-gate disponible (orden de etapas exigido en runtime)" || bad "falta scripts/sdd-gate.ts"
+echo "── 11. Gates ODD, worktrees y presupuesto de skills"
+[ -f "$REPO_ROOT/scripts/odd-gate.ts" ] && ok "odd-gate disponible (7 pasos ODD exigidos en runtime)" || bad "falta scripts/odd-gate.ts"
+[ -f "$REPO_ROOT/scripts/odd-tasks.ts" ] && ok "odd-tasks disponible (validación fail-closed de odd/tasks/)" || bad "falta scripts/odd-tasks.ts"
+[ -f "$REPO_ROOT/scripts/worktree-guard.ts" ] && ok "worktree-guard disponible (/dream-changes + superficies disjuntas)" || bad "falta scripts/worktree-guard.ts"
+[ -f "$REPO_ROOT/scripts/skill-registry.ts" ] && ok "skill-registry disponible (índice body-free vivo)" || bad "falta scripts/skill-registry.ts"
 [ -f "$REPO_ROOT/scripts/skill-router.ts" ] && ok "skill-router disponible (presupuesto máx 3, §10)" || bad "falta scripts/skill-router.ts"
 
 echo "── 12. Vanguardia (pin vs upstream)"

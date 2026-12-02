@@ -312,9 +312,7 @@ deriva silenciosa y falla):
 
 | Contrato | Riesgo | Etapas | Documento cruzado |
 |---|---|---|---|
-| `contracts/direct.json` | P0–P1 | 4 (Understand→Summarize) | `workflows/direct.md` |
-| `contracts/mini-sdd.json` | P2 | 5 (Propuesta→Resumen) | `workflows/mini-sdd.md` |
-| `contracts/full-sdd.json` | P3 | 9 (explore→archive) | `workflows/full-sdd.md` |
+| `contracts/odd.json` | small / large / high-risk | 7 (Authorize→Close) | `workflows/odd.md` |
 
 Quiénes los consumen:
 
@@ -326,7 +324,7 @@ Quiénes los consumen:
   (`### N.` / `## N.` / `## título — rol`) y exige correspondencia exacta;
   el campo `doc`, además, no puede escapar del árbol contenedor. Exit codes:
   `0` válido · `1` error de forma o cruce · `2` uso incorrecto de CLI.
-- **`scripts/sdd-gate.ts`** (gate runtime): comandos `start`, `advance`,
+- **`scripts/odd-gate.ts`** (gate runtime): comandos `start`, `advance`,
   `status` y `verify`; persiste estado en `.evidence/sdd-<misión>.json`.
   `advance` valida que la etapa sea **exactamente la siguiente esperada** por
   el contrato: saltarse una etapa falla mecánicamente. Exit codes: `0` OK ·
