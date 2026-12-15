@@ -12,7 +12,7 @@
 #   8. proveedores de subagente (core instalados; externos opcionales detectados)
 #   9. contratos por etapa (contracts/ vs workflows/)
 #  10. postura de seguridad mecánica (security-gate, hook, permission mode)
-#  11. gates SDD y presupuesto de skills
+#  11. gates ODD, worktrees y presupuesto de skills
 #  12. vanguardia (pin local vs upstream, cache offline)
 #  13. procedencia de la instalación (manifiesto SHA-256 vs ~/.dsh)
 #
@@ -69,8 +69,10 @@ done
 
 echo "── 5. Skills del bundle"
 SKILLS_USER_DIR="${DSH_HOME:-$HOME/.dsh}/skills"
-for skill in workflow-router tdd-evidence review-4r evidence-ledger memory-gate model-router autonomous-mission; do
-  f="$REPO_ROOT/bundles/engineering/skills/$skill/SKILL.md"
+for skill_dir in "$REPO_ROOT"/bundles/engineering/skills/*/; do
+  [ -d "$skill_dir" ] || continue
+  skill="$(basename "$skill_dir")"
+  f="$skill_dir/SKILL.md"
   [ -f "$f" ] && ok "skill $skill en el repo" || bad "skill $skill ausente"
   [ -e "$SKILLS_USER_DIR/$skill/SKILL.md" ] && ok "skill $skill visible en $SKILLS_USER_DIR" || bad "skill $skill NO enlazada en $SKILLS_USER_DIR (reinstala)"
 done
@@ -111,19 +113,21 @@ DUMP_ERR_FILE="$(mktemp)"
 DUMP="$(dsh --profile "$PROFILE" --dump-config 2>"$DUMP_ERR_FILE")"
 DUMP_ERR="$(cat "$DUMP_ERR_FILE" 2>/dev/null || true)"
 rm -f "$DUMP_ERR_FILE"
-if echo "$DUMP_ERR" | grep -q 'not found'; then
-  bad "patch huérfano detectado: $(echo "$DUMP_ERR" | grep 'not found' | head -2 | tr '\n' ' ')— reinstala los paquetes (install.sh --with-external-subagents) o limpia el patch"
+if grep -q 'not found' <<< "$DUMP_ERR"; then
+  bad "patch huérfano detectado: $(grep 'not found' <<< "$DUMP_ERR" | head -2 | tr '\n' ' ')— reinstala los paquetes (install.sh --with-external-subagents) o limpia el patch"
 fi
 if [ -n "$DUMP" ]; then
+  # Use here-strings instead of `echo "$DUMP" | grep -q` to avoid SIGPIPE (141)
+  # under `set -o pipefail` when $DUMP exceeds the OS pipe buffer.
   for prov in spawn fork; do
-    if echo "$DUMP" | grep -q "providerName: $prov"; then ok "provider '$prov' compuesto"; else bad "falta el provider '$prov' (debería venir con dsh-base)"; fi
+    if grep -q "providerName: $prov" <<< "$DUMP"; then ok "provider '$prov' compuesto"; else bad "falta el provider '$prov' (debería venir con dsh-base)"; fi
   done
   # Externos: OPCIONALES. Instalados vía `bash scripts/install.sh --with-external-subagents`
   # (pin @next = 0.1.1-rc.x, compatible con el core moderno). El dump los
   # renderiza como filas `id: subagent-<provider>` (NO como providerName).
   # El doctor solo DETECTA — jamás se simula un routing que no existe.
   for ext in codex claude-code; do
-    if echo "$DUMP" | grep -q "id: subagent-$ext\$"; then
+    if grep -q "id: subagent-$ext\$" <<< "$DUMP"; then
       ok "provider externo '$ext' compuesto (routing disponible)"
     else
       info "provider externo '$ext' ausente — opcional: bash scripts/install.sh --with-external-subagents"
@@ -189,7 +193,7 @@ echo "── 11. Gates ODD, worktrees y presupuesto de skills"
 
 echo "── 12. Vanguardia (pin vs upstream)"
 GUARD="$(node "$REPO_ROOT/scripts/update-guard.ts" --offline 2>/dev/null)" && {
-  echo "$GUARD" | grep -q '✔' && ok "$(echo "$GUARD" | tail -n1)" || info "update-guard: $(echo "$GUARD" | head -n1) — corre 'node scripts/update-guard.ts' con red para refrescar el cache"
+  grep -q '✔' <<< "$GUARD" && ok "$(tail -n1 <<< "$GUARD")" || info "update-guard: $(head -n1 <<< "$GUARD") — corre 'node scripts/update-guard.ts' con red para refrescar el cache"
 } || info "update-guard no ejecutable en este entorno"
 
 echo "── 13. Procedencia de la instalación (SHA-256)"
