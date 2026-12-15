@@ -23,6 +23,8 @@ export interface SkillIndexEntry {
 }
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// Own namespace under .dsh/ so we never collide with Gentle Shell / Pi's .atl/skill-registry.md.
+export const DEFAULT_REGISTRY_PATH = join(REPO_ROOT, '.dsh', 'skill-registry.md')
 
 function field(fm: string, key: string): string {
   return new RegExp(`^\\s*${key}:[ \\t]*(.+)$`, 'm').exec(fm)?.[1]?.trim() ?? ''
@@ -75,7 +77,7 @@ export function renderRegistryMarkdown(entries: readonly SkillIndexEntry[]): str
 function runCli(): void {
   const argv = process.argv.slice(2)
   let skillsDir = join(REPO_ROOT, 'bundles', 'engineering', 'skills')
-  let outFile = join(REPO_ROOT, '.atl', 'skill-registry.md')
+  let outFile = DEFAULT_REGISTRY_PATH
   let checkOnly = false
 
   for (let i = 0; i < argv.length; i++) {

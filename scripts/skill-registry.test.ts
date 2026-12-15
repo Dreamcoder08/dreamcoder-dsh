@@ -5,7 +5,7 @@ import { after, describe, test } from 'node:test'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { renderRegistryMarkdown, scanSkills } from './skill-registry.ts'
+import { DEFAULT_REGISTRY_PATH, renderRegistryMarkdown, scanSkills } from './skill-registry.ts'
 
 const SCRIPT = join(import.meta.dirname, 'skill-registry.ts')
 const REPO_ROOT = join(import.meta.dirname, '..')
@@ -50,9 +50,17 @@ describe('skill-registry.ts', () => {
     assert.match(stale.stderr, /out of sync/)
   })
 
-  test('when .atl/skill-registry.md exists locally it is in sync with bundles/engineering/skills', () => {
+  test('default registry path lives under .dsh/ so it never collides with Gentle Shell .atl/', () => {
+    assert.equal(
+      DEFAULT_REGISTRY_PATH,
+      join(REPO_ROOT, '.dsh', 'skill-registry.md'),
+      'dreamcoder-dsh must own .dsh/skill-registry.md, leaving .atl/ to Pi / Gentle Shell',
+    )
+  })
+
+  test('when .dsh/skill-registry.md exists locally it is in sync with bundles/engineering/skills', () => {
     const r = spawnSync(process.execPath, [SCRIPT, '--check'], { encoding: 'utf8' })
-    // On fresh CI checkouts `.atl/` is gitignored; generating to a temp path is covered above.
+    // On fresh CI checkouts `.dsh/` is gitignored; generating to a temp path is covered above.
     if (r.status === 1 && /Missing skill registry/.test(r.stderr)) return
     assert.equal(r.status, 0, r.stderr)
   })
