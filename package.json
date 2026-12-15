@@ -10,13 +10,13 @@
   },
   "scripts": {
     "install:dsh": "bash scripts/install.sh",
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "node --test 'scripts/*.test.ts'",
     "verify": "node scripts/verify-compat.ts && node scripts/verify-presets.ts && node scripts/verify-contracts.ts",
     "bench": "node scripts/dream-bench.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "@typescript/native-preview": "^7.0.0-dev.20260707.2"
+    "typescript": "^7.0.2"
   }
 }

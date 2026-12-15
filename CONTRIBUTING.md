@@ -35,7 +35,7 @@ verificación de composición y el doctor completo sí la necesitan.
 
 | Comando | Qué valida | Evidencia que produce |
 |---|---|---|
-| `pnpm typecheck` | Tipado de todo el tooling TS (`tsgo --noEmit`) | Salida sin errores |
+| `pnpm typecheck` | Tipado de todo el tooling TS (`tsc --noEmit`, TypeScript 7) | Salida sin errores |
 | `pnpm test` | Las suites `node --test` de gates y scripts | Conteo pass/fail por suite |
 | `pnpm verify` | Que la composición real del perfil sea válida: verify-compat (mismo algoritmo que el arranque), verify-presets y verify-contracts | Salida por paso; falla ruidoso ante drift upstream |
 | `pnpm bench` | Ejecución REAL del corpus de journeys en modo driven | Veredicto por journey + recibo `.evidence/bench-latest.json` |

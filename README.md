@@ -123,7 +123,7 @@ Requisitos:
 
 ```bash
 git clone <este-repo> dreamcoder-dsh && cd dreamcoder-dsh
-pnpm install                            # dependencias de desarrollo (tsgo, @types/node)
+pnpm install                            # dependencias de desarrollo (typescript 7, @types/node)
 
 bash scripts/install.sh                 # instala perfil, política y presets (idempotente)
 bash scripts/install.sh --with-engram   # además habilita memoria Engram en la capa global (requiere binario)
@@ -171,12 +171,12 @@ Verificación del tooling sin instalar nada:
 
 ```bash
 pnpm verify          # compone el perfil y valida presets y contratos (verify-compat + verify-presets + verify-contracts)
-pnpm typecheck       # tsgo 7.x (TypeScript nativo) sobre todo el tooling
+pnpm typecheck       # TypeScript 7 (compilador nativo en Go) sobre todo el tooling
 ```
 
 Todo el tooling del bundle es TypeScript estricto ejecutado con Node —TS nativo
 sin build step— tipado con la línea 7.x del compilador nativo
-(`@typescript/native-preview`, `tsgo`).
+(`typescript` 7.x, compilador nativo en Go).
 
 ## Cómo decide el harness qué hacer
 
@@ -314,7 +314,7 @@ suite falla.
 | `bash scripts/dream-doctor.sh` | Salud de la instalación en 13 chequeos (seguridad, vanguardia y procedencia SHA-256) |
 | `pnpm verify` | Compatibilidad contra DSH pineado + validación de presets + contratos |
 | `pnpm bench` | Mini-bench MODO DRIVEN: ejecuta los journeys de `bench/` y deja recibo en `.evidence/bench-latest.json` · `--list` muestra el corpus sin ejecutar · `--json` emite un objeto JSON machine-readable por stdout (CI/tooling) · `--only j1,j2` subset |
-| `pnpm typecheck` | `tsgo --noEmit` sobre todo el tooling |
+| `pnpm typecheck` | `tsc --noEmit` (TypeScript 7) sobre todo el tooling |
 | `node scripts/red-green.ts` | Ciclo TDD completo RED→GREEN→TRIANGULATE→REFACTOR con evidencia |
 | `node scripts/evidence-ledger.ts` | Receipt de misión derivado de Git; `--odd <misión>` exige el gate ODD |
 | `node scripts/security-gate.ts` | Modos `normal\|auto\|yolo\|super-yolo` + gate P0–P5: hard blocks inmutables y bypass auditable |
