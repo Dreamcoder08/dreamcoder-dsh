@@ -1,6 +1,6 @@
 # Dreamcoder DSH
 
-<img width="777" height="818" alt="DeepSeek Harness running the Dreamcoder DSH engineering profile" src="docs/assets/dsh-engineering-preview.png" />
+<img width="1920" height="1080" alt="DeepSeek Harness running the Dreamcoder DSH engineering profile" src="docs/assets/dsh-engineering-preview.png" />
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/Dreamcoder08/dreamcoder-dsh/ci.yml?branch=main&label=CI)](https://github.com/Dreamcoder08/dreamcoder-dsh/actions/workflows/ci.yml)
