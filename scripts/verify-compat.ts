@@ -77,7 +77,10 @@ check(
   SKILL_NAMES.every((s) => existsSync(join(skillsUserDir, s, 'SKILL.md'))),
   skillsUserDir,
 )
-check('fila agent-presets presente (roster de presets)', /id: agent-presets/.test(config))
+check(
+  'fila agent-preset-registry / agent-presets presente (roster de presets)',
+  /id: agent-preset(?:-registry|s)\b/.test(config),
+)
 check('fila permission presente (presets de riesgo)', /id: permission/.test(config))
 check('bundle engineering cargado como capa', config.includes('dsh-engineering-bundle'))
 check(
