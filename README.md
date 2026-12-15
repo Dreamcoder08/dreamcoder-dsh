@@ -1,6 +1,6 @@
 # Dreamcoder DSH
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/e0a8ec6a-b6ce-4c81-9794-8a5a647f41b7" />
+<img width="777" height="818" alt="DeepSeek Harness running the Dreamcoder DSH engineering profile" src="docs/assets/dsh-engineering-preview.png" />
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/Dreamcoder08/dreamcoder-dsh/ci.yml?branch=main&label=CI)](https://github.com/Dreamcoder08/dreamcoder-dsh/actions/workflows/ci.yml)
@@ -8,7 +8,7 @@
 [![Gentle-AI](https://img.shields.io/badge/Gentle--AI-ecosystem-ff69b4)](https://github.com/Gentleman-Programming/gentle-ai)
 [![inspired by gentle-pi](https://img.shields.io/badge/sibling-gentle--pi-6f42c1)](https://github.com/Gentleman-Programming/gentle-pi)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-out--of--tree%20bundle-00ADD8)](#arquitectura)
-[![pnpm](https://img.shields.io/badge/pnpm-11.22.0-f69220?logo=pnpm)](https://pnpm.io)
+[![pnpm](https://img.shields.io/badge/pnpm-12.29.0-f69220?logo=pnpm)](https://pnpm.io)
 [![node](https://img.shields.io/badge/node-%E2%89%A526-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
 **Convierte DeepSeek Harness en un entorno de ingeniería disciplinado, sin tocar su core.**
