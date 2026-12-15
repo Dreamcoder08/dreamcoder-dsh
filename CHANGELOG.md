@@ -7,6 +7,8 @@ y el versionado respeta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Added / Changed (Full Gentleman ODD & `gentle-shell`-inspired architecture)
 
 - **Full ODD Protocol**: Replaced the 10-stage SDD pipeline (`direct`/`mini-sdd`/`full-sdd`, `sdd-gate.ts`, `sdd-specs.ts`) with the 7-step **Organic Driven Development (ODD)** protocol (`Authorize → Explore → Resolve uncertainty → Classify → Track → Implement → Close`) in `policy/AGENTS.md`, `bundles/engineering/cordis.patch.yml`, `workflows/odd.md`, and `contracts/odd.json`.
@@ -14,7 +16,13 @@ y el versionado respeta [Semantic Versioning](https://semver.org/lang/es/).
 - **Engram v1.20+ Protocol**: Upgraded `bundles/engineering/skills/memory-gate/SKILL.md` and `policy/AGENTS.md` §6 with mandatory `mem_current_project` startup resolution, `mem_review` lifecycle, proactive `mem_save` (`capture_prompt: false` for automated mirrors), `mem_session_summary` close/post-compaction recovery, and 4-step ODD resume.
 - **`gentle-shell` Permission Modes & Hard Blocks**: Extended `scripts/security-gate.ts` and `bundles/engineering/host.mjs` with `/dream-mode <normal|auto|yolo|super-yolo>` while keeping sensitive paths and P5 catastrophic commands immutably blocked in all modes.
 - **`gentle-shell` Worktrees & `/dream-changes`**: Added `scripts/worktree-guard.ts` (disjoint writer surface checker + multi-worktree Git diff aggregator) and `/dream-changes` in `bundles/engineering/host.mjs`, plus ODD handoff-by-reference in `implementer`/`reviewer` presets.
-- **Live Skill Registry & ODD Skills**: Added `scripts/skill-registry.ts` (body-free `.atl/skill-registry.md` generator), `work-unit-commits`, `judgment-day`, and `docs/reference/gentle-shell-odd-bar.md`.
+- **Live Skill Registry & ODD Skills**: Added `scripts/skill-registry.ts` (body-free `.dsh/skill-registry.md` generator, separated from Gentle Shell's `.atl/skill-registry.md`), `work-unit-commits`, `judgment-day`, and `docs/reference/gentle-shell-odd-bar.md`.
+- **Vanguard Tooling & Hardening**:
+  - Graduated from `@typescript/native-preview` (`tsgo`) to official stable `typescript@7.0.2` (native Go compiler `tsc --noEmit`).
+  - Upgraded `packageManager` from `pnpm@11.22.0` to `pnpm@12.29.0` (Rust `pacquet` engine) and bumped GitHub Actions (`actions/checkout@v7.0.1`, `pnpm/action-setup@v6.1.1`, `actions/setup-node@v7.2.0`) and `@types/node@26.6.11`.
+  - Fixed `scripts/dream-doctor.sh` SIGPIPE false negatives under `set -uo pipefail` (here-strings for `grep -q`) and dynamic 9-skill ODD bundle discovery, with hermetic regression tests in `scripts/dream-doctor.test.ts`.
+  - Fixed `scripts/verify-compat.ts` to accept `id: agent-preset-registry` (`dsh 0.2+`) alongside `id: agent-presets`.
+  - Added version-controlled `1920×1080` (`16:9`) live `dsh --profile engineering` preview in `docs/assets/dsh-engineering-preview.png` and updated `README.md`.
 
 ### Changed (ronda de calidad 6 — documentación al nivel del referente)
 
