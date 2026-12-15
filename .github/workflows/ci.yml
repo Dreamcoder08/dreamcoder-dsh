@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck (tsgo)
+      - name: Typecheck (TypeScript 7)
         run: pnpm typecheck
 
       # Guard anti "verde porque nada corrió". Comprobado en este repo:
