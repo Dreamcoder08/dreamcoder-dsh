@@ -6,7 +6,7 @@ Las nueve skills del bundle engineering son **contratos LLM-first**: cada una
 declara un trigger de activación y desarrolla reglas duras, puertas de decisión
 y un contrato de salida verificable. No son tutoriales: son instrucciones que
 un agente carga solo cuando la fase actual las necesita (`policy/AGENTS.md` §10).
-El índice body-free se genera con `scripts/skill-registry.ts` en `.atl/skill-registry.md`.
+El índice body-free se genera con `scripts/skill-registry.ts` en `.dsh/skill-registry.md` (separado de `.atl/skill-registry.md`, reservado para Pi / Gentle Shell).
 
 Viven en `bundles/engineering/skills/<nombre>/SKILL.md`; el frontmatter declara
 `name`, `description` (donde vive el trigger), licencia Apache-2.0 y
