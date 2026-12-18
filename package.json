@@ -16,7 +16,7 @@
     "bench": "node scripts/dream-bench.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
